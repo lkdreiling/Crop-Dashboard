@@ -1,0 +1,8 @@
+# OS / editor clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+# Local scratch and backups that should not be versioned
+Backups/
+*.tmp
