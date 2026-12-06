@@ -1,4 +1,4 @@
-# Crop & Water Field Book — TODO / Backlog
+# Crop Dashboard — TODO / Backlog
 
 Running list of fixes, features, and edits we're working through. Check items off as they ship; add new ones anytime (the owner can edit this directly, or hand items to Claude to add).
 

@@ -1,4 +1,4 @@
-# Crop & Water Field Book — Sources & Methodology
+# Crop Dashboard — Sources & Methodology
 
 Every job window and calculation in the app cites one of these by number in brackets. The numbers below match the app's Sources list.
 
