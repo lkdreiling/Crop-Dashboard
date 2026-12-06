@@ -38,7 +38,7 @@ A crop tracker for farmers that shows growth stage from GDD and variety, a daily
 ## Versioning
 - Same scheme as Irrigation-Dashboard: `vMAJOR.MIDDLE.MINOR`. Version string lives in two places, bump together: `README.md` title and the footer line in `index.html` ("Crop Dashboard vX.Y.Z").
 - When `index.html` changes in a way that matters offline, also bump the cache name `fieldbook-vN` in `sw.js` so installed apps pick it up.
-- Current: **v0.2.2** (branch `v0.2.2`). App display name is "Crop Dashboard" (renamed from Crop & Water Field Book, Dec 2026); repo name and URL stay `field-book` so installed copies keep working.
+- Current: **v0.2.2** (live on `main`). App display name is "Crop Dashboard" (renamed from Crop & Water Field Book, Dec 2026); repo name and URL stay `field-book` so installed copies keep working.
 
 ## Git / Push Workflow
 - The owner pushes with **GitHub Desktop** (no separate Git on PATH), same as Irrigation-Dashboard.
