@@ -76,7 +76,14 @@ label{font-weight:600}
 .tankt .big{font-size:clamp(48px,6vw,64px);color:var(--h2o)}
 .tankt p{font-size:15px}
 .asofbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px);border-bottom:1.5px solid var(--line);padding:6px max(5vw,16px)}
-.asof{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:4px 12px;align-items:center}
+.asof{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto auto;gap:4px 8px;align-items:center}
+.stp{width:44px;padding:0;font-size:26px;line-height:1;background:transparent;color:var(--grn);border:1.5px solid var(--line)}
+#asof{-webkit-appearance:none;appearance:none;height:44px;background:transparent;touch-action:pan-y;cursor:pointer;--p:0%}
+#asof::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(var(--grn),var(--grn)) 0 0/var(--p) 100% no-repeat,var(--line)}
+#asof::-moz-range-track{height:10px;border-radius:5px;background:var(--line)}
+#asof::-moz-range-progress{height:10px;border-radius:5px;background:var(--grn)}
+#asof::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-10px;border-radius:50%;background:var(--grn);border:3px solid var(--bg);box-shadow:0 1px 4px rgba(0,0,0,.45)}
+#asof::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--grn);border:3px solid var(--bg);box-shadow:0 1px 4px rgba(0,0,0,.45)}
 .asof small{display:block;font-weight:400;color:var(--mut);font-size:13px;text-align:right}
 .asof span{white-space:nowrap;font-weight:600;text-align:right}
 .sub{color:var(--mut);max-width:70ch}
@@ -136,7 +143,7 @@ summary{cursor:pointer;font-weight:600;font-size:18px;min-height:32px}
 .cols p{break-inside:avoid}
 .ft{color:var(--mut);font-size:14px}
 @media(max-width:900px){.hero,.wgrid{grid-template-columns:minmax(0,1fr)}.tankbox{grid-template-columns:90px minmax(0,1fr)}.tank{height:180px}}
-@media(max-width:600px){.grow{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.grow .track,.grow .ribw{grid-column:1/-1;grid-row:2}.two,.form{grid-template-columns:minmax(0,1fr)}.asof{grid-template-columns:auto minmax(0,1fr) auto}.asof input{grid-column:1/-1;grid-row:2}.asof span{text-align:right}.seg{font-size:13px}.seg b{font-size:15px}table{font-size:13px}th,td{padding:6px 4px}.brand{width:100%}}
+@media(max-width:600px){.grow{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.grow .track,.grow .ribw{grid-column:1/-1;grid-row:2}.two,.form{grid-template-columns:minmax(0,1fr)}.asof{grid-template-columns:auto minmax(0,1fr) auto}.asof label{grid-column:1;grid-row:1}.asof span{grid-column:2;grid-row:1;text-align:right}.asof .lnk{grid-column:3;grid-row:1}.asof #bPrev{grid-column:1;grid-row:2}.asof input{grid-column:2;grid-row:2}.asof #bNext{grid-column:3;grid-row:2}.seg{font-size:13px}.seg b{font-size:15px}table{font-size:13px}th,td{padding:6px 4px}.brand{width:100%}}
 @media(prefers-reduced-motion:reduce){.tank .fill{transition:none}}
 </style>
 </head>
@@ -165,7 +172,7 @@ summary{cursor:pointer;font-weight:600;font-size:18px;min-height:32px}
   </form>
 </div></section>
 
-<div class="asofbar"><div class="wrap asof"><label for="asof">Viewing</label><input type="range" id="asof" min="0" max="1" value="0" aria-describedby="asofL"><span id="asofL"></span><button type="button" class="lnk" id="bToday">Today</button></div></div>
+<div class="asofbar"><div class="wrap asof"><label for="asof">Viewing</label><button type="button" class="stp" id="bPrev" aria-label="Back one week">&lsaquo;</button><input type="range" id="asof" min="0" max="1" step="1" value="0" aria-describedby="asofL"><button type="button" class="stp" id="bNext" aria-label="Forward one week">&rsaquo;</button><span id="asofL"></span><button type="button" class="lnk" id="bToday">Today</button></div></div>
 <main>
 <section class="band"><div class="wrap">
   <div class="hero">
@@ -236,7 +243,7 @@ summary{cursor:pointer;font-weight:600;font-size:18px;min-height:32px}
     </ul>
   </details>
   <details open><summary>Sources</summary><ol class="refs" id="refs"></ol></details>
-  <p class="ft">Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). ZIP lookup: Zippopotam.us. Address lookup: OpenStreetMap Nominatim. Your fields are saved only in this browser. Crop &amp; Water Field Book v0.2.0</p>
+  <p class="ft">Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). ZIP lookup: Zippopotam.us. Address lookup: OpenStreetMap Nominatim. Your fields are saved only in this browser. Crop &amp; Water Field Book v0.2.1</p>
 </div></section>
 </main>
 
@@ -476,9 +483,11 @@ async function geocode(t){t=t.trim();let m=t.match(/^(-?\d+(?:\.\d+)?)\s*[, ]\s*
  throw new Error('not found')}
 
 /* ---------- model ---------- */
-function normals(clim,C){const a={};for(let i=0;i<clim.tx.length;i++){if(clim.tx[i]==null||clim.tn[i]==null)continue;const n=clim.s+i,k=mdk(n),o=a[k]||(a[k]={g:0,p:0,et:0,c:0,e:0});o.g+=gd(C,clim.tx[i],clim.tn[i]);o.p+=clim.p[i]||0;if(clim.et[i]!=null){o.et+=clim.et[i];o.e++}o.c++}
+const NM=new WeakMap();function normals(clim,C){let m=NM.get(clim);if(!m)NM.set(clim,m={});const k=C.name;if(m[k])return m[k];return m[k]=normals0(clim,C)}
+function normals0(clim,C){const a={};for(let i=0;i<clim.tx.length;i++){if(clim.tx[i]==null||clim.tn[i]==null)continue;const n=clim.s+i,k=mdk(n),o=a[k]||(a[k]={g:0,p:0,et:0,c:0,e:0});o.g+=gd(C,clim.tx[i],clim.tn[i]);o.p+=clim.p[i]||0;if(clim.et[i]!=null){o.et+=clim.et[i];o.e++}o.c++}
  for(const k in a){const o=a[k];o.g/=o.c;o.p/=o.c;o.et=o.e?o.et/o.e:3}return a}
-function frost(clim){const fall={},spr={};for(let i=0;i<clim.tn.length;i++){const t=clim.tn[i];if(t==null)continue;const n=clim.s+i,y=D(n).getUTCFullYear(),J=doy(n);if(J>213&&t<=28&&!fall[y])fall[y]=J;if(J<182&&t<=32)spr[y]=J}
+const FM=new WeakMap();function frost(clim){if(!FM.has(clim))FM.set(clim,frost0(clim));return FM.get(clim)}
+function frost0(clim){const fall={},spr={};for(let i=0;i<clim.tn.length;i++){const t=clim.tn[i];if(t==null)continue;const n=clim.s+i,y=D(n).getUTCFullYear(),J=doy(n);if(J>213&&t<=28&&!fall[y])fall[y]=J;if(J<182&&t<=32)spr[y]=J}
  const med=o=>{const v=Object.values(o).sort((a,b)=>a-b);return v.length?v[Math.floor(v.length/2)]:null};return{fall:med(fall),spring:med(spr)}}
 function matF(f,C){if(f.crop==='corn'){const y=f.plant.slice(0,4),late=clamp(d2n(f.plant)-d2n(y+'-05-01'),0,45);return(2650+25*((+f.mat||108)-108)-6.8*late)/2650}
  if(f.crop==='soy')return 1+.07*((+f.mat||2.5)-2.5);if(f.crop==='potato')return{early:.917,medium:1,late:1.083}[f.mat]||1;if(f.crop==='sorghum')return{early:.9,medium:1,late:1.12}[f.mat]||1;return{early:.94,medium:1,late:1.06}[f.mat]||1}
@@ -603,7 +612,7 @@ async function load(){const f=field();$('#fsel').innerHTML=ST.fields.map(x=>`<op
  else{const c=LS.get('cwfb-wx-'+f.id);W=c&&c.key===wkey(f)?c:null;
   if(!W||W.at!==realToday()){msg('Loading weather for '+(f.place||f.loc)+'…');try{W=await fetchWx(f);LS.set('cwfb-wx-'+f.id,W);msg('')}catch(e){if(W)msg('Could not refresh the weather. Showing weather saved on '+fmtY(W.at)+'.','warn');else{const y=+f.plant.slice(0,4);W={demo:true,est:true,days:{},clim:synth(f.lat,d2n((y-10)+'-01-01'),d2n((y-1)+'-12-31'),104729)};msg(NOFETCH,'warn')}}}}
  const s=d2n(f.plant);const pre=run(f,W,s),lastSt=pre.stages[pre.stages.length-1].at,end=Math.min(s+420,Math.max(pre.hN?pre.hN+21:s+200,lastSt?lastSt.n+7:s+200));const def=f.demo?d2n(f.demoAsOf||f.plant.slice(0,4)+'-07-14'):realToday();asOfN=clamp(asOfN&&asOfN>=s&&asOfN<=end?asOfN:def,s,end);
- $('#bToday').textContent=f.demo?'Reset':'Today';const sl=$('#asof');sl.max=end-s;sl.value=asOfN-s;render()}
+ $('#bToday').textContent=f.demo?'Reset':'Today';const sl=$('#asof');sl.max=end-s;sl.value=asOfN-s;sl.style.setProperty('--p',((asOfN-s)/Math.max(1,end-s)*100)+'%');render()}
 
 /* ---------- setup form ---------- */
 $('#fSoil').innerHTML=Object.entries(SOILS).map(([k,v])=>`<option value="${k}">${v[0]} (${((v[1]-v[2])*12).toFixed(1)} in water per ft)</option>`).join('');
@@ -624,7 +633,15 @@ $('#ff').onsubmit=async e=>{e.preventDefault();const err=$('#fErr');const name=$
 
 /* ---------- other controls ---------- */
 $('#fsel').onchange=e=>{ST.active=e.target.value;save();asOfN=null;$('#iDate').value='';$('#cDate').value='';load()};
-$('#asof').oninput=e=>{asOfN=R.s+(+e.target.value);render()};
+{const sl=$('#asof');let raf=0;
+ const go=()=>{raf=0;asOfN=R.s+(+sl.value);sl.style.setProperty('--p',(sl.value/sl.max*100)+'%');render()};
+ const later=()=>{if(!raf)raf=requestAnimationFrame(go)};
+ sl.addEventListener('input',later);sl.addEventListener('change',later);
+ const fromX=e=>{const r=sl.getBoundingClientRect(),v=Math.round(clamp((e.clientX-r.left-15)/Math.max(1,r.width-30),0,1)*sl.max);if(+sl.value!==v){sl.value=v;later()}};
+ sl.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;fromX(e);try{sl.setPointerCapture(e.pointerId)}catch(x){}});
+ sl.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'&&sl.hasPointerCapture&&sl.hasPointerCapture(e.pointerId))fromX(e)});
+ const step=d=>{sl.value=clamp(+sl.value+d,0,+sl.max);later()};
+ $('#bPrev').onclick=()=>step(-7);$('#bNext').onclick=()=>step(7);}
 $('#bToday').onclick=()=>{const f=field();asOfN=f.demo?d2n(f.demoAsOf||f.plant.slice(0,4)+'-07-14'):realToday();load()};
 $('#bAddI').onclick=()=>{const f=field(),d=$('#iDate').value,a=+$('#iAmt').value;if(!d||!(a>0))return;(f.irr=f.irr||[]).push({d,a});save();render()};
 $('#iList').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;const[d,a]=b.dataset.rm.split('|'),f=field(),i=f.irr.findIndex(x=>x.d===d&&String(x.a)===a);if(i>=0)f.irr.splice(i,1);save();render()};

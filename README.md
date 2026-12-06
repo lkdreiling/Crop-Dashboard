@@ -1,4 +1,4 @@
-# 🌾 Crop & Water Field Book v0.2.0
+# 🌾 Crop & Water Field Book v0.2.1
 
 The Crop & Water Field Book is a farmer-friendly web app. It shows where a crop is in its growth (from growing degree days and variety maturity) and how much water is left in the root zone (from soil texture and local weather). It also gives dated windows for the jobs that matter: stand counts, herbicide, side-dress nitrogen, scouting, fungicide, irrigation and harvest.
 
