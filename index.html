@@ -75,8 +75,10 @@ label{font-weight:600}
 .tank .raw{position:absolute;left:-3px;right:-3px;border-top:2.5px dashed var(--red)}
 .tankt .big{font-size:clamp(48px,6vw,64px);color:var(--h2o)}
 .tankt p{font-size:15px}
-.asof{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:12px;align-items:center;margin-top:22px;padding-top:14px;border-top:1.5px solid var(--line)}
-.asof span{white-space:nowrap;font-weight:600}
+.asofbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px);border-bottom:1.5px solid var(--line);padding:6px max(5vw,16px)}
+.asof{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:4px 12px;align-items:center}
+.asof small{display:block;font-weight:400;color:var(--mut);font-size:13px;text-align:right}
+.asof span{white-space:nowrap;font-weight:600;text-align:right}
 .sub{color:var(--mut);max-width:70ch}
 .rib{position:relative;margin:18px 0 4px;display:flex;height:64px;border-radius:10px;overflow:hidden;border:1.5px solid var(--line)}
 .seg{position:relative;height:100%;overflow:hidden;padding:8px 6px 0;font-size:14px;line-height:1.15;white-space:nowrap;border-right:1px solid var(--bg)}
@@ -152,7 +154,7 @@ summary{cursor:pointer;font-weight:600;font-size:18px;min-height:32px}
   <p class="sub">Fill in what you know. Everything else is worked out from the weather at your field.</p>
   <form id="ff" class="form" novalidate>
     <div><label for="fName">Field name</label><input id="fName" required placeholder="e.g. Home quarter"></div>
-    <div><label for="fCrop">Crop</label><select id="fCrop"><option value="corn">Corn (grain)</option><option value="soy">Soybean</option><option value="wwheat">Winter wheat</option><option value="swheat">Spring wheat</option></select></div>
+    <div><label for="fCrop">Crop</label><select id="fCrop"><option value="corn">Corn (grain)</option><option value="soy">Soybean</option><option value="wwheat">Winter wheat</option><option value="swheat">Spring wheat</option><option value="barley">Barley (spring)</option><option value="cotton">Cotton</option><option value="sorghum">Grain sorghum</option><option value="alfalfa">Alfalfa (hay)</option><option value="rice">Rice (flooded)</option><option value="peanut">Peanut</option><option value="potato">Potato</option><option value="sbeet">Sugar beet</option></select></div>
     <div id="matBox"></div>
     <div><label for="fPlant">Planting date</label><input id="fPlant" type="date" required></div>
     <div class="full"><label for="fLoc">Location <span class="help">ZIP code, address or town, or latitude, longitude</span></label><input id="fLoc" required placeholder="50010   or   1200 Main St, Ames IA   or   42.03, -93.62"></div>
@@ -163,6 +165,7 @@ summary{cursor:pointer;font-weight:600;font-size:18px;min-height:32px}
   </form>
 </div></section>
 
+<div class="asofbar"><div class="wrap asof"><label for="asof">Viewing</label><input type="range" id="asof" min="0" max="1" value="0" aria-describedby="asofL"><span id="asofL"></span><button type="button" class="lnk" id="bToday">Today</button></div></div>
 <main>
 <section class="band"><div class="wrap">
   <div class="hero">
@@ -178,7 +181,6 @@ summary{cursor:pointer;font-weight:600;font-size:18px;min-height:32px}
       <div class="tankt" id="tankt"></div>
     </div>
   </div>
-  <div class="asof"><label for="asof">Viewing</label><input type="range" id="asof" min="0" max="1" value="0"><span id="asofL"></span><button type="button" class="lnk" id="bToday">Today</button></div>
 </div></section>
 
 <section class="band alt"><div class="wrap">
@@ -234,7 +236,7 @@ summary{cursor:pointer;font-weight:600;font-size:18px;min-height:32px}
     </ul>
   </details>
   <details open><summary>Sources</summary><ol class="refs" id="refs"></ol></details>
-  <p class="ft">Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). ZIP lookup: Zippopotam.us. Address lookup: OpenStreetMap Nominatim. Your fields are saved only in this browser. Crop &amp; Water Field Book v0.1.0</p>
+  <p class="ft">Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). ZIP lookup: Zippopotam.us. Address lookup: OpenStreetMap Nominatim. Your fields are saved only in this browser. Crop &amp; Water Field Book v0.2.0</p>
 </div></section>
 </main>
 
@@ -256,6 +258,7 @@ const c2f=c=>c==null?null:c*1.8+32;
 const IN=mm=>(mm/25.4).toFixed(mm<25.4?2:1);
 const num=x=>Math.round(x).toLocaleString('en-US');
 const gddF=(tx,tn,b,c)=>{tx=clamp(tx,b,c);tn=clamp(tn,b,c);return (tx+tn)/2-b};
+const gd=(C,tx,tn)=>gddF(tx,C.tncap?Math.min(tn,C.tncap):tn,C.base,C.cap);
 
 const SRC={
 kirk:'Kirkham, M.B. (2023). Principles of Soil and Plant Water Relations, 3rd ed. Elsevier. Ch. 10 (field capacity, wilting point, available water), ch. 28 (potential evapotranspiration), ch. 29 (water and yield).',
@@ -284,6 +287,19 @@ paul:'Paul, P.A., Lipps, P.E., Hershman, D.E., et al. (2008). Efficacy of triazo
 frz:'Shroyer, J.P., Mikesell, M.E., Paulsen, G.M. (1995). Spring freeze injury to Kansas wheat. Kansas State University Extension C-646.',
 tr55:'USDA Soil Conservation Service (1986). Urban Hydrology for Small Watersheds, TR-55 (curve numbers for row crops and small grain).',
 sax:'Saxton, K.E., Rawls, W.J. (2006). Soil water characteristic estimates by texture and organic matter for hydrologic solutions. Soil Science Society of America Journal 70:1569-1578.',
+okc:'Oklahoma State University Extension. Utilizing heat units in Oklahoma cotton production (DD60 targets after Kerby et al., 1987, Univ. of California Bulletin 1921, and Oosterhuis, 1990).',
+vand:'Vanderlip, R.L., Reeves, H.E. (1972). Growth stages of sorghum. Agronomy Journal 64:13-17 (GDD targets as used in the USDA FAS Crop Explorer sorghum model, base 50 F, cap 86 F).',
+ksor:'Ciampitti, I.A., Carcedo, A.P. (2023). Sorghum Growth and Development. Kansas State University Research and Extension MF3234.',
+bowl:'Bowling, R.D., Brewer, M.J., Kerns, D.L., et al. (2016). Sugarcane aphid (Hemiptera: Aphididae): a new pest on sorghum in North America. Journal of Integrated Pest Management 7(1):12.',
+alf:'Noland, R.L., Wells, M.S. Using growing degree days to plan early season alfalfa harvests. University of Minnesota Extension (base 41 F; first cut near 700 to 750 GDD; PEAQ for later cuts).',
+isua:'Iowa State University Extension. When should I take my final alfalfa cutting? (leave a fall rest of about 4 to 6 weeks before a killing freeze).',
+rice:'Wilson, C.E. Jr., Norman, R.J., Slaton, N.A., Branson, J.W., Boothe, D.L. Rice Management Program (DD50 Computerized). University of Arkansas Cooperative Extension FSA2124.',
+ricep:'Moldenhauer, K., Counce, P., Hardke, J. Rice growth and development. Arkansas Rice Production Handbook MP192, chapter 2.',
+pnut:'Jordan, D.L. (2025). Peanut production practices. 2025 Peanut Information, NC State Extension (base 56 F, cap 95 F; Virginia types need 2,650 to 2,700 GDD to optimum maturity; 4 dry days before a freeze after digging).',
+boot:'Boote, K.J. (1982). Growth stages of peanut (Arachis hypogaea L.). Peanut Science 9:35-40.',
+awdn:'High Plains Regional Climate Center, University of Nebraska-Lincoln. AWDN crop coefficient and GDD stage tables for potato (base 45 F) and sugar beet (base 50 F, cap 86 F).',
+mbpot:'Shaykewich, C., Blatta, D. Heat units for potato production in Manitoba. Manitoba Agriculture (growth from 45 F, fastest near 70 F, stops near 86 F).',
+msub:'Michigan State University Extension. The clock is ticking for postemergence weed control strategies in sugar beets.',
 om:'Open-Meteo: ERA5 reanalysis (Hersbach et al., 2020, Quarterly Journal of the Royal Meteorological Society 146:1999-2049) for past weather, weather-model forecasts for 16 days, and FAO-56 Penman-Monteith reference evapotranspiration.'
 };
 const SK=Object.keys(SRC);
@@ -344,15 +360,87 @@ swheat:{name:'Spring wheat',base:32,cap:86,em:180,cn:'grain',p:.55,zmax:1.2,root
  ['Head scab fungicide at flowering','pest',1500,1600,'Best from early flowering to about 6 days after.','paul'],
  ['Critical water period','water',1300,1950,'Boot through soft dough is most sensitive to water shortage.','fao33,kirk'],
  ['Harvest window','harv','H','H+14','Harvest when grain is below about 13.5% moisture.','ndsuw']]}
+,
+cotton:{name:'Cotton',base:60,cap:130,em:55,cn:'row',p:.65,zmax:1.2,root:[55,825],kc:[[0,.35],[505,.35],[1100,1.18],[1725,1.18],[2400,.6]],harvest:'Harvest',hdays:0,
+ mat:{label:'Variety maturity',opts:[['early','Early'],['medium','Medium'],['late','Late']],def:'medium'},
+ stages:[['Planted','Planted',0],['VE','Emergence',55],['Square','First square (pinhead)',505],['Bloom','First flower',825],['Cutout','Cutout, about 5 nodes above white flower (approx.)',1425],['Open boll','First open boll',1725],['Defoliate','Harvest prep begins',2200],['Harvest','Harvest ready',2400]],
+ src:'okc,mcm',
+ act:[['Check emergence and stand','scout',55,300,'Planting to emergence takes about 50 to 60 DD60.','okc'],
+ ['Scout thrips','pest',55,400,'Seedlings are most at risk until the 4 to 5 true leaf stage.','okc'],
+ ['Scout plant bugs, square retention','pest',505,1725,'Plant bug scouting can end about 250 to 350 DD60 after cutout.','okc'],
+ ['Scout stink bugs','pest',825,1925,'Stink bug scouting can end about 450 to 550 DD60 after cutout.','okc'],
+ ['Critical water period, flowering and boll set','water',825,1725,'Water shortage during flowering and boll formation costs the most yield.','fao33,kirk'],
+ ['Defoliation timing','harv',2200,2400,'Planting to harvest-ready is about 2,200 to 2,600 DD60.','okc'],
+ ['Harvest window','harv','H','H+21','Harvest after defoliants work and bolls are open.','okc']]},
+sorghum:{name:'Grain sorghum',base:50,cap:86,em:126,cn:'row',p:.55,zmax:1.2,root:[126,1980],kc:[[0,.3],[794,.3],[1651,1.05],[2351,1.05],[3042,.55]],harvest:'GS9',hdays:14,frostAt:'GS9',
+ mat:{label:'Hybrid maturity',opts:[['early','Early'],['medium','Medium'],['late','Late']],def:'medium'},
+ stages:[['Planted','Planted',0],['GS0','Emergence',126],['GS2','Five leaf',794],['GS3','Growing point differentiation',1100],['GS4','Flag leaf visible',1450],['GS5','Boot',1651],['GS6','Half bloom',1980],['GS7','Soft dough',2351],['GS8','Hard dough',2777],['GS9','Physiological maturity (black layer)',3042]],
+ src:'vand,ksor',
+ act:[['Check emergence and stand','scout',126,794,'Count plants per foot of row.','ksor'],
+ ['Keep weeds out early','weed',126,1100,'Weed competition costs most before growing point differentiation (GS 3).','ksor'],
+ ['Side-dress nitrogen','n',500,1100,'Get N on before growing point differentiation, when uptake speeds up.','ksor'],
+ ['Scout sugarcane aphid','pest',1450,2777,'Check undersides of leaves weekly from flag leaf through hard dough.','bowl'],
+ ['Scout headworms','pest',1980,2351,'Shake heads from bloom through soft dough.','ksor'],
+ ['Critical water period, boot to soft dough','water',1651,2351,'Water shortage from boot through grain fill costs the most yield.','fao33,kirk,ksor'],
+ ['Harvest window','harv','H','H+21','Grain dries down after black layer; harvest near 20% moisture or below.','ksor']]},
+alfalfa:{name:'Alfalfa (hay)',base:41,cap:86,em:0,cn:'grain',p:.55,zmax:1.2,root:[0,1],cut:true,kc:[[0,1]],harvest:'Cut 4',hdays:0,hlabel:'last planned cutting',plantLabel:'Spring green-up date (established stand)',
+ mat:{label:'Days between cuttings',opts:[['28','28 days'],['33','33 days'],['38','38 days']],def:'33'},
+ stages:[['Start','Spring green-up',0],['Cut 1','First cutting',725],['Cut 2','Second cutting','@Cut 1+I'],['Cut 3','Third cutting','@Cut 2+I'],['Cut 4','Fourth cutting','@Cut 3+I']],
+ src:'alf',
+ act:[['First cutting window','harv',700,750,'Plan the first cut near 700 to 750 GDD (base 41 F) for good forage quality.','alf'],
+ ['Second cutting window','harv','@Cut 2-3','@Cut 2+3','Later cuts: check stand maturity (PEAQ or bud stage).','alf'],
+ ['Third cutting window','harv','@Cut 3-3','@Cut 3+3','Later cuts: check stand maturity (PEAQ or bud stage).','alf'],
+ ['Fourth cutting window','harv','@Cut 4-3','@Cut 4+3','Skip it if it falls in the fall rest period before a killing freeze.','isua']]},
+rice:{name:'Rice (flooded)',base:50,cap:94,tncap:70,em:150,cn:'row',p:.2,zmax:.6,root:[150,1400],flood:600,kc:[[0,1.05],[700,1.05],[1500,1.2],[2230,1.2],[3000,.9]],harvest:'Harvest',hdays:0,
+ mat:{label:'Variety maturity',opts:[['early','Early'],['medium','Medium'],['late','Late']],def:'medium'},
+ stages:[['Planted','Planted',0],['VE','Emergence, DD50 count starts',150],['V5','Tillering, preflood N and flood',600],['BIE','Beginning internode elongation (green ring)',1290],['IE','Half-inch internode elongation',1500],['R3','50% heading',2230],['Drain','Drain the flood (medium grain)','@R3+30'],['Harvest','About 20% grain moisture','@R3+40']],
+ src:'rice,ricep',
+ act:[['Preflood nitrogen, then flood','n',500,700,'Apply preflood N to dry soil at 350 to 550 DD50 after emergence, then flood.','rice'],
+ ['Midseason nitrogen check','n',1290,1500,'Check N need from beginning internode elongation.','rice'],
+ ['Boot fungicide and sheath blight scouting','pest',1840,2230,'Boot-stage windows open about 390 DD50 before heading.','rice'],
+ ['Keep a steady flood','water',600,'@R3+25','Hold the flood from tillering until the drain date.','ricep'],
+ ['Drain the flood','water','@Drain-5','@Drain+5','Drain 25, 30 or 40 days after 50% heading for long, medium or short grain.','rice'],
+ ['Harvest window','harv','H','H+14','Harvest near 20% grain moisture.','rice']]},
+peanut:{name:'Peanut',base:56,cap:95,em:130,cn:'row',p:.5,zmax:.9,root:[130,1070],kc:[[0,.4],[535,.4],[1070,1.15],[2300,1.15],[2675,.6]],harvest:'Dig',hdays:4,frostAt:'Dig',
+ mat:{label:'Variety maturity',opts:[['early','Early'],['medium','Medium (Virginia type)'],['late','Late']],def:'medium'},
+ stages:[['Planted','Planted',0],['VE','Emergence',130],['R1','Beginning bloom',535],['R2','Beginning peg',750],['R3','Beginning pod',1070],['R5','Beginning seed',1340],['R6','Full seed',1870],['R7','Beginning maturity',2300],['Dig','Optimum maturity, dig',2675]],
+ src:'pnut,boot',
+ act:[['Check emergence and stand','scout',130,400,'Seedlings show in about 7 to 10 days in good conditions.','pnut'],
+ ['Gypsum for Virginia types','n',535,750,'Apply landplaster around early bloom to early pegging.','pnut'],
+ ['Leaf spot fungicide program','pest',535,2300,'Keep foliage protected from early bloom on; follow label intervals.','pnut'],
+ ['Critical water period, pegging to pod fill','water',750,1870,'Water shortage while pegs and pods form costs the most yield.','fao33,kirk'],
+ ['Check pod maturity (hull scrape)','scout',2300,2675,'Sample pods about 2 weeks before expected digging.','pnut'],
+ ['Dig and harvest window','harv','@Dig','H+14','Vines need several dry days before combining and at least 4 days before a freeze.','pnut']]},
+potato:{name:'Potato',base:45,cap:97,em:350,cn:'row',p:.35,zmax:.5,root:[350,1821],kc:[[0,.5],[847,.5],[1821,1.15],[3285,1.15],[3950,.75]],harvest:'Senesce',hdays:21,
+ mat:{label:'Variety maturity',opts:[['early','Early'],['medium','Medium'],['late','Late (e.g. Russet Burbank)']],def:'medium'},
+ stages:[['Planted','Planted',0],['VE','Emergence',350],['Veg','Vegetative growth',847],['TI','Tuber initiation (about blossom)',1150],['Bulk','Tuber bulking',1821],['Max bulk','Maximum bulking',2833],['Senesce','Vines yellowing',3285],['Mature','Vine maturity',3950]],
+ src:'awdn,mbpot',
+ act:[['Check emergence and stand','scout',350,847,'Emergence often takes 2 to 4 weeks in cool soil.','mbpot'],
+ ['Critical water period, tuber set and bulking','water',1150,2833,'Water shortage from tuber initiation through bulking cuts yield and quality.','fao33,kirk'],
+ ['Harvest window','harv','H','H+21','Dig after vines die and skins set.','awdn']]},
+sbeet:{name:'Sugar beet',base:50,cap:86,em:120,cn:'row',p:.55,zmax:1.0,root:[120,1606],kc:[[0,.35],[558,.35],[1606,1.2],[2353,1.2],[2720,.7]],harvest:'Harvest',hdays:0,frostAt:'Harvest',
+ mat:{label:'Variety maturity',opts:[['early','Early'],['medium','Medium'],['late','Late']],def:'medium'},
+ stages:[['Planted','Planted',0],['VE','Emergence',120],['30%','About 30% ground cover',558],['70%','About 70% ground cover',966],['Full','Full canopy cover',1606],['Max LAI','Peak leaf area',1789],['Root','Root and sugar fill',2353],['Harvest','Harvest timing',2720]],
+ src:'awdn',
+ act:[['Check emergence and stand','scout',120,558,'Count beets per 100 ft of row.','awdn'],
+ ['Post-emergence weed control','weed',120,966,'Most beet weed programs run from cotyledon until rows close; read your labels.','msub'],
+ ['Critical water period, canopy growth','water',558,1789,'Keep soil water up while the canopy builds.','fao33,kirk'],
+ ['Harvest window','harv','H','H+28','Harvest before a hard freeze (about 28 F) damages roots.','awdn']]}
 };
+/* barley: NDSU small-grain values, about 5% shorter than spring wheat */
+CROPS.barley=(()=>{const w=CROPS.swheat,sc=g=>typeof g==='number'?Math.round(g*.95):g;return Object.assign({},w,{name:'Barley (spring)',em:171,root:[171,1330],kc:w.kc.map(k=>[sc(k[0]),k[1]]),stages:w.stages.map(x=>[x[0],x[1],sc(x[2])]),freeze:false,
+ act:w.act.filter(a=>!/scab/.test(a[0])).map(a=>[a[0],a[1],sc(a[2]),sc(a[3]),a[4],a[5]]).concat([['Head scab fungicide at full head emergence','pest',1330,1425,'For barley, protect heads as they fully emerge.','paul']])})})();
+
 const KC={scout:'var(--mutbar)',weed:'var(--grn)',n:'var(--soil)',pest:'var(--red)',water:'var(--h2o)',harv:'var(--gold)'};
 
 /* ---------- storage ---------- */
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const DEMO=[{id:'demo1',demo:true,name:'North 80 (sample)',crop:'corn',mat:108,plant:'2026-05-02',loc:'Ames, IA 50010',place:'Ames, Iowa',lat:42.03,lon:-93.62,soil:'loam',irrig:true,init:90,irr:[{d:'2026-07-03',a:1}],cal:null},
+{id:'demo3',demo:true,name:'Wheat ground (sample)',crop:'wwheat',mat:'medium',plant:'2025-10-01',demoAsOf:'2026-04-20',loc:'Salina, KS 67401',place:'Salina, Kansas',lat:38.84,lon:-97.61,soil:'siloam',irrig:false,init:75,irr:[],cal:null},
 {id:'demo2',demo:true,name:'Creek bottom (sample)',crop:'soy',mat:2.8,plant:'2026-05-14',loc:'Ames, IA 50010',place:'Ames, Iowa',lat:42.03,lon:-93.62,soil:'sicl',irrig:false,init:100,irr:[],cal:null}];
 let ST=LS.get('cwfb-v1')||{fields:DEMO,active:'demo1'};
 if(!ST.fields||!ST.fields.length)ST={fields:DEMO,active:'demo1'};
+if(ST.fields.some(x=>x.id==='demo1')&&!ST.fields.some(x=>x.id==='demo3'))ST.fields.splice(1,0,DEMO[1]);
 const save=()=>LS.set('cwfb-v1',ST);
 const field=()=>ST.fields.find(f=>f.id===ST.active)||ST.fields[0];
 let W=null,R=null,asOfN=null,editing=null;
@@ -388,41 +476,47 @@ async function geocode(t){t=t.trim();let m=t.match(/^(-?\d+(?:\.\d+)?)\s*[, ]\s*
  throw new Error('not found')}
 
 /* ---------- model ---------- */
-function normals(clim,C){const a={};for(let i=0;i<clim.tx.length;i++){if(clim.tx[i]==null||clim.tn[i]==null)continue;const n=clim.s+i,k=mdk(n),o=a[k]||(a[k]={g:0,p:0,et:0,c:0,e:0});o.g+=gddF(clim.tx[i],clim.tn[i],C.base,C.cap);o.p+=clim.p[i]||0;if(clim.et[i]!=null){o.et+=clim.et[i];o.e++}o.c++}
+function normals(clim,C){const a={};for(let i=0;i<clim.tx.length;i++){if(clim.tx[i]==null||clim.tn[i]==null)continue;const n=clim.s+i,k=mdk(n),o=a[k]||(a[k]={g:0,p:0,et:0,c:0,e:0});o.g+=gd(C,clim.tx[i],clim.tn[i]);o.p+=clim.p[i]||0;if(clim.et[i]!=null){o.et+=clim.et[i];o.e++}o.c++}
  for(const k in a){const o=a[k];o.g/=o.c;o.p/=o.c;o.et=o.e?o.et/o.e:3}return a}
 function frost(clim){const fall={},spr={};for(let i=0;i<clim.tn.length;i++){const t=clim.tn[i];if(t==null)continue;const n=clim.s+i,y=D(n).getUTCFullYear(),J=doy(n);if(J>213&&t<=28&&!fall[y])fall[y]=J;if(J<182&&t<=32)spr[y]=J}
  const med=o=>{const v=Object.values(o).sort((a,b)=>a-b);return v.length?v[Math.floor(v.length/2)]:null};return{fall:med(fall),spring:med(spr)}}
 function matF(f,C){if(f.crop==='corn'){const y=f.plant.slice(0,4),late=clamp(d2n(f.plant)-d2n(y+'-05-01'),0,45);return(2650+25*((+f.mat||108)-108)-6.8*late)/2650}
- if(f.crop==='soy')return 1+.07*((+f.mat||2.5)-2.5);return{early:.94,medium:1,late:1.06}[f.mat]||1}
+ if(f.crop==='soy')return 1+.07*((+f.mat||2.5)-2.5);if(f.crop==='potato')return{early:.917,medium:1,late:1.083}[f.mat]||1;if(f.crop==='sorghum')return{early:.9,medium:1,late:1.12}[f.mat]||1;return{early:.94,medium:1,late:1.06}[f.mat]||1}
 function run(f,Wx,T){const C=CROPS[f.crop],S=SOILS[f.soil]||SOILS.loam,s=d2n(f.plant),N=normals(Wx.clim,C),fr=frost(Wx.clim),F=matF(f,C),rT=realToday();
  const lastData=Wx.demo?T+16:Infinity;
  const rows=[];let G=0;
  for(let i=0;i<430;i++){const n=s+i,w=Wx.days[n];let g,src,r;
-  if(w&&n<=lastData){g=gddF(w.tx,w.tn,C.base,C.cap);src=n<=T?'o':'f';r={tx:w.tx,tn:w.tn,p:w.p||0,et:w.et??harg(w.tx,w.tn,f.lat,n)}}
+  if(w&&n<=lastData){g=gd(C,w.tx,w.tn);src=n<=T?'o':'f';r={tx:w.tx,tn:w.tn,p:w.p||0,et:w.et??harg(w.tx,w.tn,f.lat,n)}}
   else{const m=N[mdk(n)]||N[mdk(n-1)]||{g:0,p:0,et:2};g=m.g;src='n';r={tx:null,tn:null,p:m.p,et:m.et}}
   G+=g;rows.push(Object.assign(r,{n,g,G,src}))}
  let Gj=0;if(C.jan){const y=D(s).getUTCFullYear(),jn=d2n((D(s).getUTCMonth()>6?y+1:y)+'-01-01')-s;Gj=jn>0&&jn<rows.length?rows[jn-1].G:0}
  const base=g=>g>=1e4?Gj+(g-1e4)*F:g<=C.em?g:(f.crop==='soy'&&g<900?g:g*F);
  let rc=1;if(f.cal){const st=C.stages.find(x=>x[0]===f.cal.code),k=d2n(f.cal.date)-s;if(st&&k>=0&&k<rows.length&&base(st[2])>C.em){const g=st[2];rc=g>=1e4?clamp((rows[k].G-Gj)/Math.max(1,(g-1e4)*F),.5,2):clamp(rows[k].G/base(g),.6,1.6)}}
  const thr=g=>g>=1e4?Gj+(g-1e4)*F*rc:g<=C.em?g:base(g)*rc;
- const when=g=>{const t=thr(g);const r=rows.find(x=>x.G>=t);return r?{n:r.n,src:r.src}:null};
- const stages=C.stages.map(x=>({code:x[0],name:x[1],g:thr(x[2]),at:when(x[2])}));
- const hs=stages.find(x=>x.code===C.harvest),hN=hs&&hs.at?hs.at.n+C.hdays:null;
+ const yP=D(s).getUTCFullYear(),limN=(C.jan||!fr.fall||D(s).getUTCMonth()>6)?Infinity:Math.round(Date.UTC(yP,0,1)/DAY)+fr.fall+1;
+ const when=g=>{const t=thr(g);const r=rows.find(x=>x.G>=t);return r&&r.n<=limN?{n:r.n,src:r.src}:null};
+ const I=+f.mat||33;const stages=[];
+ const off=(v,list)=>{const m=String(v).replace('+I','+'+I).match(/^(H|@(.+?))([+-]\d+)?$/);if(!m)return null;let b;if(m[1]==='H'){if(!hN)return null;b={n:hN,src:hsrc}}else{const st=list.find(x=>x.code===m[2]);if(!st||!st.at)return null;b=st.at}const nn=b.n+(+(m[3]||0));return nn>limN+(m[1]==='H'?60:0)?null:{n:nn,src:b.src}};
+ let hN=null,hsrc='n';
+ C.stages.forEach(x=>{let at,g;if(typeof x[2]==='string'){at=off(x[2],stages);g=at&&at.n-s<rows.length?rows[at.n-s].G:Infinity}else{g=thr(x[2]);at=when(x[2])}stages.push({code:x[0],name:x[1],g,at})});
+ const hs=stages.find(x=>x.code===C.harvest);if(hs&&hs.at){hN=hs.at.n+C.hdays;hsrc=hs.at.src}
  const ti=clamp(T-s,0,rows.length-1),Gt=T<s?0:rows[ti].G;
  let Gn=0;for(let n=s;n<=T;n++){const m=N[mdk(n)];Gn+=m?m.g:0}
  let wk=0;for(let n=T;n<T+7;n++){const m=N[mdk(n)];wk+=m?m.g:0}
- const acts=C.act.map(a=>{let A,B;if(a[2]==='H'){if(!hN)return null;A={n:hN,src:hs.at.src};B={n:hN+(+a[3].slice(2)),src:hs.at.src}}else{A=when(a[2]);B=when(a[3])}
-  if(!A)return null;if(!B)B={n:A.n+21,src:'n'};const st=B.n<T?'done':A.n<=T?'now':'next';return{name:a[0],kind:a[1],why:a[4],src:a[5],A,B,st}}).filter(Boolean);
+ const at2=v=>typeof v==='number'?when(v):off(v,stages);
+ const acts=C.act.map(a=>{const A=at2(a[2]);let B=at2(a[3]);if(!A)return null;if(!B)B={n:A.n+21,src:'n'};const st=B.n<T?'done':A.n<=T?'now':'next';return{name:a[0],kind:a[1],why:a[4],src:a[5],A,B,st}}) .filter(Boolean).sort((a,b)=>a.A.n-b.A.n);
  /* water balance, FAO-56 single crop coefficient */
  const awc=S[1]-S[2],cn=CN[C.cn][S[3]],Sx=1000/cn-10,full=(+f.init||90)/100,z0=.15,irr={};(f.irr||[]).forEach(e=>{const n=d2n(e.d);irr[n]=(irr[n]||0)+e.a*25.4});
  const kcAt=G=>{const k=C.kc;if(G<=thr(k[0][0]))return k[0][1];for(let i=1;i<k.length;i++){const a=thr(k[i-1][0]),b=thr(k[i][0]);if(G<=b)return k[i-1][1]+(k[i][1]-k[i-1][1])*(G-a)/Math.max(1,b-a)}return k[k.length-1][1]};
  const r0=thr(C.root[0]),r1=thr(C.root[1]);let TAW=awc*z0*1000,Dr=TAW*(1-full);const wb=[];
  const wEnd=Math.min(hN||s+300,Math.max(T,s)+16,s+rows.length-1);
  for(let n=s;n<=wEnd;n++){const r=rows[n-s];const zr=z0+(C.zmax-z0)*clamp((r.G-r0)/(r1-r0),0,1),T2=awc*zr*1000;Dr+=(T2-TAW)*(1-full);TAW=T2;
-  const kc=kcAt(r.G),etc=kc*r.et,p=clamp(C.p+.04*(5-etc),.1,.8),RAW=p*TAW,ks=Dr>RAW?Math.max(0,(TAW-Dr)/((1-p)*TAW)):1,eta=ks*etc;
+  let kc=kcAt(r.G);if(C.cut){let last=s;stages.forEach(x=>{if(x.at&&x.at.n<=n&&/^Cut/.test(x.code))last=x.at.n});const d=n-last;kc=last===s?Math.min(1.2,.4+.8*d/14):d<7?.4:d<20?.4+.8*(d-7)/13:1.2}
+  const etc=kc*r.et,p=clamp(C.p+.04*(5-etc),.1,.8),RAW=p*TAW,ks=Dr>RAW?Math.max(0,(TAW-Dr)/((1-p)*TAW)):1,eta=ks*etc;
   const Pi=r.p/25.4,Q=Pi>.2*Sx?(Pi-.2*Sx)**2/(Pi+.8*Sx)*25.4:0,I=irr[n]||0;
-  Dr=Dr-(r.p-Q)-I+eta;let dp=0;if(Dr<0){dp=-Dr;Dr=0}if(Dr>TAW)Dr=TAW;
-  wb.push({n,src:r.src,TAW,RAW,Dr,ks,etc,eta,kc,p:r.p,Q,I,dp,zr})}
+  let I2=I;if(C.flood&&r.G>=C.flood&&n<=(stages.find(x=>x.code==='Drain').at||{n:1e9}).n){I2=I+Math.max(0,Dr+eta-(r.p-Q));}
+  Dr=Dr-(r.p-Q)-I2+eta;let dp=0;if(Dr<0){dp=-Dr;Dr=0}if(Dr>TAW)Dr=TAW;
+  wb.push({n,src:r.src,TAW,RAW,Dr,ks,etc,eta,kc,p:r.p,Q,I:C.flood?I:I,dp,zr})}
  return{C,S,s,rows,stages,hN,T,Gt,Gn,wk,acts,wb,fr,F,rc,thr}}
 
 /* ---------- render ---------- */
@@ -430,30 +524,32 @@ const srcWord={o:'',f:'forecast',n:'projected'};
 const dWord=(a,sh)=>(a.src==='n'?'~':'')+(sh?fmt(a.n):fmtY(a.n));
 function msg(t,cls){const m=$('#msg');m.hidden=!t;m.className='msg'+(cls?' '+cls:'');m.textContent=t||''}
 function render(){const f=field();if(!f||!W)return;const T=asOfN;R=run(f,W,T);const{C,S,stages,Gt,Gn,wk,acts,wb,hN,s,fr}=R;
- $('#who').textContent=f.name+' · '+C.name+(f.crop==='corn'?' '+f.mat+' RM':f.crop==='soy'?' MG '+f.mat:'')+' · '+(f.place||f.loc)+' · planted '+fmtY(s);
+ $('#who').textContent=f.name+' · '+C.name+(f.crop==='corn'?' '+f.mat+' RM':f.crop==='soy'?' MG '+f.mat:C.mat.opts?' · '+((C.mat.opts.find(o=>o[0]===String(f.mat))||[0,''])[1]).toLowerCase():'')+' · '+(f.place||f.loc)+' · planted '+fmtY(s);
  /* stage now */
  let i=0;stages.forEach((x,k)=>{if(Gt>=x.g&&T>=s)i=k});const cur=stages[i],nx=stages[i+1];let code=cur.code,name=cur.name;
  const vm=/^V(\d+)$/,a=cur.code.match(vm),b=nx&&nx.code.match(vm);if(a&&b){const L=Math.floor(+a[1]+(+b[1]-+a[1])*(Gt-cur.g)/(nx.g-cur.g));code='V'+L;name=L+' leaf collars'}
- if(T<s||(!f.demo&&realToday()<s)){code='Not planted yet';name='Planting set for '+fmtY(s)+'. Dates below use normal weather until the season starts.'}else if(i===0)name='Waiting on emergence: '+num(Gt)+' of '+num(stages[1].g)+' GDD';
- if(hN&&T>=hN){code='Harvest';name='Ready for harvest since about '+fmt(hN)}
+ if(C.cut&&T>=s){const d=T-(cur.at?cur.at.n:s);if(i===0){code='Regrowth';name='Growing toward first cutting: '+num(Gt)+' of '+num(stages[1].g)+' GDD'}else{code='Regrowth';name=d+' days since the '+cur.name.toLowerCase()}}
+ if(T<s||(!f.demo&&realToday()<s)){code='Not planted yet';name='Planting set for '+fmtY(s)+'. Dates below use normal weather until the season starts.'}else if(i===0&&!C.cut)name='Waiting on emergence: '+num(Gt)+' of '+num(stages[1].g)+' GDD';
+ if(hN&&T>=hN){code=C.cut?'Fall rest':'Harvest';name=C.cut?'Last planned cutting was about '+fmt(hN):'Ready for harvest since about '+fmt(hN)}
  $('#stage').textContent=code;$('#stname').textContent=name;
  const diff=Gt-Gn,dd=wk>0?diff/(wk/7):0,frz=[];
- const figs=[[num(Gt)+' GDD','since planting ('+(C.base===50?'86/50 °F':'base 32 °F')+')'],
+ const figs=[[num(Gt)+' GDD','since planting (base '+C.base+' °F'+(C.cap<120?', cap '+C.cap+' °F':'')+(C.tncap?', DD50 rules':'')+')'],
   [T<s?'Season not started':(Math.abs(dd)<1?'On pace':(diff>0?'+':'−')+num(Math.abs(diff))+' GDD'),Math.abs(dd)<1?'with the 10-year normal':(diff>0?'ahead of':'behind')+' normal, about '+Math.abs(Math.round(dd))+' days'],
   nx?[nx.code+' '+(nx.at?dWord(nx.at,1):'not reached'),'next stage: '+nx.name.split(',')[0].toLowerCase()+(nx.at&&nx.at.src!=='o'?' ('+srcWord[nx.at.src]+')':'')]:['Season complete',''],
-  [hN?dWord({n:hN,src:(stages.find(x=>x.code===C.harvest).at||{}).src},1):'Not reached','harvest ready'+(f.crop==='corn'?', about 2.5 weeks after black layer':'')]];
+  [hN?dWord({n:hN,src:(stages.find(x=>x.code===C.harvest).at||{}).src},1):'Not reached',(C.hlabel||'harvest ready')+(f.crop==='corn'?', about 2.5 weeks after black layer':'')]];
  $('#figs').innerHTML=figs.map(x=>`<div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('');
  /* frost and freeze checks */
  const yr=D(s).getUTCFullYear();
- if(C.frostAt&&fr.fall){const st=stages.find(x=>x.code===C.frostAt);const fd=Math.round(Date.UTC(yr,0,1)/DAY)+fr.fall-1;if(!st.at||st.at.n>fd)frz.push(`${st.code} is projected ${st.at?'for '+fmt(st.at.n):'after the season ends'}, later than the typical first 28 °F freeze here (${fmt(fd)}). Consider an earlier hybrid or variety.`)}
+ if(!C.jan&&fr.fall&&D(s).getUTCMonth()<7){const st=stages.find(x=>x.code===(C.frostAt||C.harvest));const fd=Math.round(Date.UTC(yr,0,1)/DAY)+fr.fall-1;if(!st.at||st.at.n>fd)frz.push(`${st.code} is projected ${st.at?'for '+fmt(st.at.n):'after the season ends'}, later than the typical first 28 °F freeze here (${fmt(fd)}). Consider an earlier hybrid or variety.`)}
+ if(C.cut&&fr.fall){const c4=stages.find(x=>x.code==='Cut 4'),fd=Math.round(Date.UTC(yr,0,1)/DAY)+fr.fall-1;if(c4&&c4.at&&c4.at.n<fd&&fd-c4.at.n<42)frz.push(`The fourth cutting (${fmt(c4.at.n)}) falls within 6 weeks of the typical killing freeze (${fmt(fd)}). Skip it or wait until after the freeze so roots can store reserves.`)}
  if(C.freeze){const g6=stages.find(x=>/^Feekes 6/.test(x.code)).g,g10=stages.find(x=>x.code==='Feekes 10').g,g105=stages.find(x=>x.code==='Feekes 10.5').g,g112=stages.find(x=>x.code==='Feekes 11.2').g;
   R.rows.forEach(r=>{if(r.tn==null||r.G<g6||r.G>g112||r.n>T+16)return;const lim=r.G<g10?24:r.G<g105?28:30;if(r.tn<=lim)frz.push(`${fmt(r.n)}${r.src==='f'?' (forecast)':''}: low of ${Math.round(r.tn)} °F at ${r.G<g10?'jointing':r.G<g105?'boot':'heading or flowering'} can injure wheat (limit about ${lim} °F). Check heads and stems about a week later.`)})}
  /* this week */
  const soon=acts.filter(x=>x.st==='now'||(x.st==='next'&&x.A.n<=T+10)).slice(0,4);
  const nextA=acts.find(x=>x.st==='next');
- $('#nowbox').innerHTML=`<h3>${T>=s&&hN&&T>hN+21?'Season wrap-up':'Jobs now and in the next 10 days'}</h3><ul>${soon.length?soon.map(x=>`<li><b>${esc(x.name)}</b> <span style="white-space:nowrap">${fmt(x.A.n)} to ${fmt(x.B.n)}</span><small>${esc(x.why)}</small></li>`).join(''):`<li>Nothing due right now.${nextA?' Next up: <b>'+esc(nextA.name)+'</b> around '+dWord(nextA.A,1)+'.':''}</li>`}${frz.slice(0,3).map(t=>`<li class="warnline">${esc(t)}</li>`).join('')}</ul>`;
+ $('#nowbox').innerHTML=`<h3>${T>=s&&hN&&T>hN+21?'Season wrap-up':(f.demo||T===realToday())?'Jobs now and in the next 10 days':'Jobs around '+fmt(T)+' and the 10 days after'}</h3><ul>${soon.length?soon.map(x=>`<li><b>${esc(x.name)}</b> <span style="white-space:nowrap">${fmt(x.A.n)} to ${fmt(x.B.n)}</span><small>${esc(x.why)}</small></li>`).join(''):`<li>Nothing due right now.${nextA?' Next up: <b>'+esc(nextA.name)+'</b> around '+dWord(nextA.A,1)+'.':''}</li>`}${frz.slice(0,3).map(t=>`<li class="warnline">${esc(t)}</li>`).join('')}</ul>`;
  renderTank();renderGantt();renderWater();renderWx7();renderSide();renderLists();
- $('#asofL').textContent=fmtY(T)+(f.demo?'':T===realToday()?' (today)':'');
+ {const rt=realToday(),st=f.demo?(T>R.s?'sample weather':''):T===rt?'today':T<rt?'recorded weather':T<=rt+16?'forecast':'projected, normal weather';$('#asofL').innerHTML=esc(fmtY(T))+(st?'<small>'+esc(st)+'</small>':'')}
 }
 function renderTank(){const w=R.wb.filter(x=>x.n<=R.T).pop();const t=$('#tankt');
  if(!w){$('#tfill').style.height='0%';$('#traw').style.bottom='0%';t.innerHTML='<p>Soil water starts on the planting date.</p>';return}
@@ -473,8 +569,9 @@ function renderGantt(){const{s,hN,stages,acts,T}=R;const last=stages[stages.leng
 function renderSide(){const f=field(),{wb,T,s}=R,now=wb.filter(x=>x.n<=T),w=now[now.length-1];const box=$('#wside');
  if(!w){box.innerHTML='<p>The water balance starts on the planting date.</p>';$('#wSub').textContent='';return}
  const sum=k=>now.reduce((a,x)=>a+x[k],0),l7=now.slice(-7),fut=wb.filter(x=>x.n>T);
- let rec='',bad=false;const hit=fut.find(x=>x.Dr>=x.RAW*.95);const stopA=R.acts.find(a=>/Last irrigation/.test(a.name));
- if(f.irrig){if(stopA&&T>stopA.B.n)rec=`<h3>Irrigation</h3><p>Past the last useful irrigation (${fmt(stopA.B.n)}). Remaining soil water should carry the crop to maturity.</p>`;
+ let rec='',bad=false;const Cr=CROPS[f.crop];const hit=fut.find(x=>x.Dr>=x.RAW*.95);const stopA=R.acts.find(a=>/Last irrigation/.test(a.name));
+ if(Cr.flood){rec=`<h3>Flooded rice</h3><p>From tillering until the drain date the flood keeps the root zone full, so the chart shows a full soil. Crop water use today is ${IN(w.etc)} in a day; keep the flood topped up by at least that much.</p>`}
+ else if(f.irrig){if(stopA&&T>stopA.B.n)rec=`<h3>Irrigation</h3><p>Past the last useful irrigation (${fmt(stopA.B.n)}). Remaining soil water should carry the crop to maturity.</p>`;
   else if(w.Dr>=w.RAW*.9){const net=Math.max(0,w.Dr-.1*w.TAW);bad=true;rec=`<h3>Irrigate now</h3><p>Apply about <b>${IN(net/.85)} in</b> gross (${IN(net)} in into the soil) to refill the root zone.</p>`}
   else if(hit){const net=Math.max(0,hit.Dr-.1*hit.TAW);rec=`<h3>Next irrigation about ${fmt(hit.n-1)}</h3><p>With forecast weather, soil water reaches the stress line on ${fmt(hit.n)}. Plan about <b>${IN(net/.85)} in</b> gross. Rain before then pushes the date back.</p>`}
   else rec=`<h3>No irrigation needed in the forecast</h3><p>Soil water stays above the stress line through ${fmt(wb[wb.length-1].n)}.</p>`}
@@ -505,12 +602,12 @@ async function load(){const f=field();$('#fsel').innerHTML=ST.fields.map(x=>`<op
  if(f.demo){W=demoWx(f);msg('Sample fields use made-up weather so you can see how the book works. Add your own field with New field.')}
  else{const c=LS.get('cwfb-wx-'+f.id);W=c&&c.key===wkey(f)?c:null;
   if(!W||W.at!==realToday()){msg('Loading weather for '+(f.place||f.loc)+'…');try{W=await fetchWx(f);LS.set('cwfb-wx-'+f.id,W);msg('')}catch(e){if(W)msg('Could not refresh the weather. Showing weather saved on '+fmtY(W.at)+'.','warn');else{const y=+f.plant.slice(0,4);W={demo:true,est:true,days:{},clim:synth(f.lat,d2n((y-10)+'-01-01'),d2n((y-1)+'-12-31'),104729)};msg(NOFETCH,'warn')}}}}
- const s=d2n(f.plant);const end=s+400;const def=f.demo?d2n(f.plant.slice(0,4)+'-07-14'):realToday();asOfN=clamp(asOfN&&asOfN>=s&&asOfN<=end?asOfN:def,s,end);
- const sl=$('#asof');sl.max=Math.min(400,(f.demo?end:Math.max(realToday(),s)+16)-s);sl.value=asOfN-s;render()}
+ const s=d2n(f.plant);const pre=run(f,W,s),lastSt=pre.stages[pre.stages.length-1].at,end=Math.min(s+420,Math.max(pre.hN?pre.hN+21:s+200,lastSt?lastSt.n+7:s+200));const def=f.demo?d2n(f.demoAsOf||f.plant.slice(0,4)+'-07-14'):realToday();asOfN=clamp(asOfN&&asOfN>=s&&asOfN<=end?asOfN:def,s,end);
+ $('#bToday').textContent=f.demo?'Reset':'Today';const sl=$('#asof');sl.max=end-s;sl.value=asOfN-s;render()}
 
 /* ---------- setup form ---------- */
 $('#fSoil').innerHTML=Object.entries(SOILS).map(([k,v])=>`<option value="${k}">${v[0]} (${((v[1]-v[2])*12).toFixed(1)} in water per ft)</option>`).join('');
-function matInput(crop,val){const m=CROPS[crop].mat;$('#matBox').innerHTML=`<label for="fMat">${m.label}</label>`+(m.opts?`<select id="fMat">${m.opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select>`:`<input id="fMat" type="number" min="${m.min}" max="${m.max}" step="${m.step}">`);$('#fMat').value=val??m.def}
+function matInput(crop,val){const m=CROPS[crop].mat;document.querySelector('label[for=fPlant]').textContent=CROPS[crop].plantLabel||'Planting date';$('#matBox').innerHTML=`<label for="fMat">${m.label}</label>`+(m.opts?`<select id="fMat">${m.opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select>`:`<input id="fMat" type="number" min="${m.min}" max="${m.max}" step="${m.step}">`);$('#fMat').value=val??m.def}
 $('#fCrop').onchange=e=>matInput(e.target.value);
 function openSetup(f){editing=f?f.id:null;$('#setup').hidden=false;$('#setupH').textContent=f?'Edit '+f.name:'New field';$('#fErr').textContent='';$('#bDel').hidden=!f;$('#bDel').textContent='Delete field';
  const y=new Date().getFullYear(),def={name:'',crop:'corn',plant:(new Date().getMonth()>7?y+1:y)+'-05-01',loc:'',soil:'siloam',init:'100',irrig:false};const v=f||def;
@@ -528,7 +625,7 @@ $('#ff').onsubmit=async e=>{e.preventDefault();const err=$('#fErr');const name=$
 /* ---------- other controls ---------- */
 $('#fsel').onchange=e=>{ST.active=e.target.value;save();asOfN=null;$('#iDate').value='';$('#cDate').value='';load()};
 $('#asof').oninput=e=>{asOfN=R.s+(+e.target.value);render()};
-$('#bToday').onclick=()=>{const f=field();asOfN=f.demo?d2n(f.plant.slice(0,4)+'-07-14'):realToday();load()};
+$('#bToday').onclick=()=>{const f=field();asOfN=f.demo?d2n(f.demoAsOf||f.plant.slice(0,4)+'-07-14'):realToday();load()};
 $('#bAddI').onclick=()=>{const f=field(),d=$('#iDate').value,a=+$('#iAmt').value;if(!d||!(a>0))return;(f.irr=f.irr||[]).push({d,a});save();render()};
 $('#iList').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;const[d,a]=b.dataset.rm.split('|'),f=field(),i=f.irr.findIndex(x=>x.d===d&&String(x.a)===a);if(i>=0)f.irr.splice(i,1);save();render()};
 $('#bCal').onclick=()=>{const f=field(),d=$('#cDate').value;if(!d)return;f.cal={code:$('#cStage').value,date:d};save();render()};

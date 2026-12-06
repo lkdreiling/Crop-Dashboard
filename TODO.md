@@ -17,11 +17,16 @@ Running list of fixes, features, and edits we're working through. Check items of
   - **Goal:** Suggest the soil texture from USDA SSURGO for the field's location instead of asking.
 - [ ] 5. 💾 Backup and restore
   - **Goal:** Export and import fields and irrigation logs as a file, like the Irrigation Dashboard's JSON ledgers.
-- [ ] 6. 🌽 More crops
-  - **Goal:** Add sorghum, sunflower, dry beans, alfalfa cuttings, cotton as needed.
+- [ ] 8. 🌻 Even more crops
+  - **Goal:** Sunflower, dry beans, canola, oats, silage corn as needed.
+- [ ] 9. 🔎 Firm up estimated stages
+  - **Goal:** Replace the interpolated stage targets listed in SOURCES.md (sorghum, cotton cutout, rice, peanut, barley) with published tables.
 - [ ] 7. 🌬️ FAO-56 Kc climate adjustment
   - **Goal:** Adjust mid- and late-season Kc for wind and minimum humidity.
 
 ---
 
 ## ✅ Completed
+
+- [x] 6. 🌽 More crops: cotton, grain sorghum, alfalfa, rice, barley, peanut, potato, sugar beet (v0.2.0).
+- [x] 10. 🎚️ Date slider drives every section, stays on screen, and spans the whole season across New Year (v0.2.0).

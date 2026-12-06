@@ -1,4 +1,4 @@
-# 🌾 Crop & Water Field Book v0.1.0
+# 🌾 Crop & Water Field Book v0.2.0
 
 The Crop & Water Field Book is a farmer-friendly web app. It shows where a crop is in its growth (from growing degree days and variety maturity) and how much water is left in the root zone (from soil texture and local weather). It also gives dated windows for the jobs that matter: stand counts, herbicide, side-dress nitrogen, scouting, fungicide, irrigation and harvest.
 
@@ -6,9 +6,10 @@ The Crop & Water Field Book is a farmer-friendly web app. It shows where a crop 
 
 Open **https://lkdreiling.github.io/field-book/** in any browser.
 
-1. **Add a field:** tap **New field**, then pick a crop (corn, soybean, winter wheat or spring wheat), maturity, planting date, ZIP code or address, and soil texture.
+1. **Add a field:** tap **New field**, then pick a crop (corn, soybean, winter wheat, spring wheat, barley, cotton, grain sorghum, alfalfa, rice, peanut, potato or sugar beet), maturity, planting date, ZIP code or address, and soil texture.
 2. **Read the page:** the current stage, the soil-water tank, the jobs due in the next 10 days, the season calendar, the water balance chart and the 7-day weather table.
-3. **Tune it:** log irrigation as you apply it, and enter a stage you saw in the field so the dates match your variety and ground.
+3. **Slide through the season:** the date slider stays at the top of the screen and drives every section. It runs from planting to harvest, across New Year for fall-planted wheat. Past dates use recorded weather, the next 16 days the forecast, and later dates normal weather.
+4. **Tune it:** log irrigation as you apply it, and enter a stage you saw in the field so the dates match your variety and ground.
 
 Your fields are stored only in the browser on that device. Nothing is sent to a server except weather and location lookups.
 

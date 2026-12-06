@@ -11,7 +11,7 @@ A crop tracker for farmers that shows growth stage from GDD and variety, a daily
 ## Current State
 - Hosted on **GitHub Pages** from `main` (root). Free Pages needs the repo to be public.
 - No server, no accounts, no database. Fields, irrigation logs and field checks live in the browser's `localStorage` (`cwfb-v1`); weather is cached per field (`cwfb-wx-<id>`) and refreshed once a day.
-- Two sample fields (corn, soybean) use synthetic weather and are labelled as samples.
+- Three sample fields (corn, soybean, winter wheat across New Year) use synthetic weather and are labelled as samples.
 - The same page is also published as a claude.ai artifact for preview; artifact pages block outside fetches, so live weather only works on the hosted address or a local file.
 
 ## Architecture
@@ -24,12 +24,21 @@ A crop tracker for farmers that shows growth stage from GDD and variety, a daily
 - Soybean: GDD thresholds are rough because flowering is photoperiod-driven; reproductive stages scale 7% per maturity group from MG 2.5.
 - Spring wheat: NDSU (180 GDD emergence, ~140 per leaf, ~2,400 to maturity).
 - Winter wheat: fall stages from planting (Virginia Coop. Ext. 424-004); spring stages from Jan 1 GDD. The Jan 1 targets are Claude's estimates from leaf intervals and Great Plains timing, the least certain numbers in the app.
+- Cotton: DD60 (no cap) from Oklahoma State (Kerby 1987, Oosterhuis 1990); cutout point estimated at ~1,425.
+- Grain sorghum: USDA FAS / Vanderlip & Reeves 1972 °C thresholds converted to °F (base 50, cap 86); GS3/GS4/GS6 interpolated.
+- Alfalfa: base 41; first cut 725 GDD (UMN), later cuts by the chosen day interval; Kc by days since cutting (FAO-56 cutting cycle). Fall-rest warning 6 weeks before median killing freeze.
+- Rice: Arkansas DD50 (cap Tmax 94, Tmin 70); stage targets converted from FSA2124 day counts; flooded so the bucket is held full from tillering to drain.
+- Peanut: base 56, cap 95, Virginia maturity 2,675 (NCSU); R-stage GDDs spread across that (estimates).
+- Potato: AWDN table (base 45, cap 97) from emergence + ~350 GDD planting to emergence; harvest = vines yellowing + 21 days.
+- Sugar beet: AWDN table (base 50, cap 86) + ~120 GDD planting to emergence.
+- Barley: spring wheat (NDSU) values less 5%.
+- Summer crops stop projecting at the median first 28 °F freeze.
 - Soils: FAO-56 Table 19 midpoints; clay loam from Saxton & Rawls (2006).
 
 ## Versioning
 - Same scheme as Irrigation-Dashboard: `vMAJOR.MIDDLE.MINOR`. Version string lives in two places, bump together: `README.md` title and the footer line in `index.html` ("Crop &amp; Water Field Book vX.Y.Z").
 - When `index.html` changes in a way that matters offline, also bump the cache name `fieldbook-vN` in `sw.js` so installed apps pick it up.
-- Current: **v0.1.0**.
+- Current: **v0.2.0** (branch `v0.2`).
 
 ## Git / Push Workflow
 - The owner pushes with **GitHub Desktop** (no separate Git on PATH), same as Irrigation-Dashboard.

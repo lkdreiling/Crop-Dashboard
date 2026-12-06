@@ -28,7 +28,20 @@ Every job window and calculation in the app cites one of these by number in brac
 24. Shroyer, J.P., Mikesell, M.E., Paulsen, G.M. (1995). Spring freeze injury to Kansas wheat. Kansas State University Extension C-646.
 25. USDA Soil Conservation Service (1986). Urban Hydrology for Small Watersheds, TR-55 (curve numbers for row crops and small grain).
 26. Saxton, K.E., Rawls, W.J. (2006). Soil water characteristic estimates by texture and organic matter for hydrologic solutions. Soil Science Society of America Journal 70:1569-1578.
-27. Open-Meteo: ERA5 reanalysis (Hersbach et al., 2020, Quarterly Journal of the Royal Meteorological Society 146:1999-2049) for past weather, weather-model forecasts for 16 days, and FAO-56 Penman-Monteith reference evapotranspiration.
+27. Oklahoma State University Extension. Utilizing heat units in Oklahoma cotton production (DD60 targets after Kerby et al., 1987, Univ. of California Bulletin 1921, and Oosterhuis, 1990).
+28. Vanderlip, R.L., Reeves, H.E. (1972). Growth stages of sorghum. Agronomy Journal 64:13-17 (GDD targets as used in the USDA FAS Crop Explorer sorghum model, base 50 F, cap 86 F).
+29. Ciampitti, I.A., Carcedo, A.P. (2023). Sorghum Growth and Development. Kansas State University Research and Extension MF3234.
+30. Bowling, R.D., Brewer, M.J., Kerns, D.L., et al. (2016). Sugarcane aphid (Hemiptera: Aphididae): a new pest on sorghum in North America. Journal of Integrated Pest Management 7(1):12.
+31. Noland, R.L., Wells, M.S. Using growing degree days to plan early season alfalfa harvests. University of Minnesota Extension (base 41 F; first cut near 700 to 750 GDD; PEAQ for later cuts).
+32. Iowa State University Extension. When should I take my final alfalfa cutting? (leave a fall rest of about 4 to 6 weeks before a killing freeze).
+33. Wilson, C.E. Jr., Norman, R.J., Slaton, N.A., Branson, J.W., Boothe, D.L. Rice Management Program (DD50 Computerized). University of Arkansas Cooperative Extension FSA2124.
+34. Moldenhauer, K., Counce, P., Hardke, J. Rice growth and development. Arkansas Rice Production Handbook MP192, chapter 2.
+35. Jordan, D.L. (2025). Peanut production practices. 2025 Peanut Information, NC State Extension (base 56 F, cap 95 F; Virginia types need 2,650 to 2,700 GDD to optimum maturity; 4 dry days before a freeze after digging).
+36. Boote, K.J. (1982). Growth stages of peanut (Arachis hypogaea L.). Peanut Science 9:35-40.
+37. High Plains Regional Climate Center, University of Nebraska-Lincoln. AWDN crop coefficient and GDD stage tables for potato (base 45 F) and sugar beet (base 50 F, cap 86 F).
+38. Shaykewich, C., Blatta, D. Heat units for potato production in Manitoba. Manitoba Agriculture (growth from 45 F, fastest near 70 F, stops near 86 F).
+39. Michigan State University Extension. The clock is ticking for postemergence weed control strategies in sugar beets.
+40. Open-Meteo: ERA5 reanalysis (Hersbach et al., 2020, Quarterly Journal of the Royal Meteorological Society 146:1999-2049) for past weather, weather-model forecasts for 16 days, and FAO-56 Penman-Monteith reference evapotranspiration.
 
 ## Assumptions
 
@@ -37,3 +50,5 @@ Every job window and calculation in the app cites one of these by number in brac
 - Runoff: TR-55 curve numbers, straight-row crops in good condition, average antecedent moisture. Snow counted as rain the day it falls.
 - Irrigation advice refills to about 90% of the root zone, assuming about 85% application efficiency.
 - Winter wheat spring stages (from Jan 1) are estimates, not from a single published table. See TODO item 3.
+- Estimated in-between stages (interpolated between published points, flagged in CLAUDE.md): sorghum GS3, GS4, GS6; cotton cutout; rice stages (converted from FSA2124 day counts for a May 1 emergence at about 25 DD50 a day); peanut R1 to R7 (spread across the published 2,650 to 2,700 GDD maturity); barley (spring wheat values less 5%).
+- Summer crops stop at the median first 28 F freeze; a stage not reached by then shows as not reached.
