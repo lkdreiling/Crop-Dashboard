@@ -23,9 +23,9 @@ A crop tracker for farmers that shows growth stage from GDD and variety, a daily
 - Corn: Ohio State AGF-0101 stage table (black layer 2,650 GDD for ~108 RM), ±25 GDD per RM day, minus 6.8 GDD per day planted after May 1 (Nielsen et al., 2002, max 45 days).
 - Soybean: GDD thresholds are rough because flowering is photoperiod-driven; reproductive stages scale 7% per maturity group from MG 2.5.
 - Spring wheat: NDSU (180 GDD emergence, ~140 per leaf, ~2,400 to maturity).
-- Winter wheat: fall stages from planting (Virginia Coop. Ext. 424-004); spring stages from Jan 1 GDD. The Jan 1 targets are Claude's estimates from leaf intervals and Great Plains timing, the least certain numbers in the app.
+- Winter wheat: fall stages from planting (Virginia Coop. Ext. 424-004); spring stages from Jan 1 GDD. Jointing/heading follow the Kansas Mesonet 35%/57% rule with maturity at 2,700 GDD (calibrated to central Kansas dates); still the least certain numbers in the app.
 - Cotton: DD60 (no cap) from Oklahoma State (Kerby 1987, Oosterhuis 1990); cutout point estimated at ~1,425.
-- Grain sorghum: USDA FAS / Vanderlip & Reeves 1972 °C thresholds converted to °F (base 50, cap 86); GS3/GS4/GS6 interpolated.
+- Grain sorghum: USDA FAS / Vanderlip & Reeves 1972 °C thresholds converted to °F (base 50, cap 86); GS3/GS4/GS6 from Texas B-6137 (mean of short and long hybrids).
 - Alfalfa: base 41; first cut 725 GDD (UMN), later cuts by the chosen day interval; Kc by days since cutting (FAO-56 cutting cycle). Fall-rest warning 6 weeks before median killing freeze.
 - Rice: Arkansas DD50 (cap Tmax 94, Tmin 70); stage targets converted from FSA2124 day counts; flooded so the bucket is held full from tillering to drain.
 - Peanut: base 56, cap 95, Virginia maturity 2,675 (NCSU); R-stage GDDs spread across that (estimates).
@@ -33,12 +33,13 @@ A crop tracker for farmers that shows growth stage from GDD and variety, a daily
 - Sugar beet: AWDN table (base 50, cap 86) + ~120 GDD planting to emergence.
 - Barley: spring wheat (NDSU) values less 5%.
 - Summer crops stop projecting at the median first 28 °F freeze.
-- Soils: FAO-56 Table 19 midpoints; clay loam from Saxton & Rawls (2006).
+- Soils: FAO-56 Table 19 midpoints; clay loam from Saxton & Rawls (2006) Table 3; hydrologic group by texture from TR-55 App. A.
+- Pests and disease: every `pest` job shares one gantt row (numbered red bars plus a red note per item). Windows are stage-based only; no humidity or leaf-wetness risk model yet.
 
 ## Versioning
 - Same scheme as Irrigation-Dashboard: `vMAJOR.MIDDLE.MINOR`. Version string lives in two places, bump together: `README.md` title and the footer line in `index.html` ("Crop Dashboard vX.Y.Z").
 - When `index.html` changes in a way that matters offline, also bump the cache name `fieldbook-vN` in `sw.js` so installed apps pick it up.
-- Current: **v0.2.2** (live on `main`). App display name is "Crop Dashboard" (renamed from Crop & Water Field Book, Dec 2026); repo name and URL stay `field-book` so installed copies keep working.
+- Current: **v0.2.3** on branch `claude/project-thread-8279wr` (accuracy audit, not yet on `main`); **v0.2.2** live on `main`. App display name is "Crop Dashboard" (renamed from Crop & Water Field Book, Dec 2026); repo name and URL stay `field-book` so installed copies keep working.
 
 ## Git / Push Workflow
 - The owner pushes with **GitHub Desktop** (no separate Git on PATH), same as Irrigation-Dashboard.

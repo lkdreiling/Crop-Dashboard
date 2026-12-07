@@ -13,6 +13,7 @@ Running list of fixes, features, and edits we're working through. Check items of
   - **Crucial Question:** How much better is it than GDD plus the in-field check?
 - [ ] 3. 🌾 Validate winter wheat spring targets
   - **Goal:** Compare the Jan 1 GDD targets with Kansas/Nebraska/Oklahoma staging data and adjust.
+  - **Progress (v0.2.3):** Re-set to the Kansas Mesonet 35%/57% rule; still needs checking against field-observed dates outside central Kansas.
 - [ ] 4. 🗺️ Soil lookup from location
   - **Goal:** Suggest the soil texture from USDA SSURGO for the field's location instead of asking.
 - [ ] 5. 💾 Backup and restore
@@ -20,7 +21,9 @@ Running list of fixes, features, and edits we're working through. Check items of
 - [ ] 8. 🌻 Even more crops
   - **Goal:** Sunflower, dry beans, canola, oats, silage corn as needed.
 - [ ] 9. 🔎 Firm up estimated stages
-  - **Goal:** Replace the interpolated stage targets listed in SOURCES.md (sorghum, cotton cutout, rice, peanut, barley) with published tables.
+  - **Goal:** Replace the interpolated stage targets listed in SOURCES.md (cotton cutout, rice, peanut, barley) with published tables. Sorghum done in v0.2.3 (Texas B-6137).
+- [ ] 11. 🍄 Weather-driven disease risk
+  - **Goal:** Pull hourly humidity and dew point and add risk ratings (e.g. late blight severity values, head scab risk, Cercospora DIV) on top of the stage-based pest windows.
 - [ ] 7. 🌬️ FAO-56 Kc climate adjustment
   - **Goal:** Adjust mid- and late-season Kc for wind and minimum humidity.
 
