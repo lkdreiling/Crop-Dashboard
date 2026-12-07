@@ -4,7 +4,7 @@ Crop Dashboard (formerly the Crop & Water Field Book) is a farmer-friendly web a
 
 ## 🚀 Quick Start (Web App)
 
-Open **https://lkdreiling.github.io/field-book/** in any browser.
+Open **https://lkdreiling.github.io/Crop-Dashboard/** in any browser.
 
 1. **Add a field:** tap **New field**, then pick a crop (corn, soybean, winter wheat, spring wheat, barley, cotton, grain sorghum, alfalfa, rice, peanut, potato or sugar beet), maturity, planting date, ZIP code or address, and soil texture.
 2. **Read the page:** the current stage, the soil-water tank, the jobs due in the next 10 days, the season calendar, the water balance chart and the 7-day weather table.
