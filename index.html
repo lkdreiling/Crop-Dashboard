@@ -105,6 +105,15 @@ label{font-weight:600}
 .gdate{font-size:14px;white-space:nowrap;text-align:right}
 .gdate em{display:block;font-style:normal;color:var(--mut);font-size:13px}
 .st-done .gname,.st-done .gdate{color:var(--mut)}
+.pests .gb{bottom:auto;height:14px;display:flex;align-items:center;overflow:hidden}
+.pests .gb b{font-size:11px;line-height:1;color:var(--bg);padding-left:4px}
+.pests .gb.dn{opacity:.45}
+.blurbs{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(15em,1fr));gap:6px}
+.blurb{border-left:4px solid var(--red);background:color-mix(in oklab,var(--red) 8%,var(--bg));border-radius:6px;padding:6px 9px;font-size:13px;line-height:1.3}
+.blurb b{display:block;font-size:14px}
+.blurb .when{display:block;color:var(--mut);margin-bottom:2px}
+.blurb.st-done{opacity:.6}
+.blurb.st-now{background:color-mix(in oklab,var(--red) 16%,var(--bg))}
 .st-now .gname::before{content:"Now ";color:#fff;background:var(--grn);border-radius:4px;padding:0 5px;margin-right:6px;font-size:13px}
 .todayline{position:absolute;top:24px;bottom:0;width:0;border-left:2px solid var(--ink);pointer-events:none;z-index:2}
 .todayline span{position:absolute;top:-22px;left:-1px;transform:translateX(-50%);font-size:13px;font-weight:700;background:var(--bg);padding:0 4px;white-space:nowrap}
@@ -143,7 +152,7 @@ summary{cursor:pointer;font-weight:600;font-size:18px;min-height:32px}
 .cols p{break-inside:avoid}
 .ft{color:var(--mut);font-size:14px}
 @media(max-width:900px){.hero,.wgrid{grid-template-columns:minmax(0,1fr)}.tankbox{grid-template-columns:90px minmax(0,1fr)}.tank{height:180px}}
-@media(max-width:600px){.grow{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.grow .track,.grow .ribw{grid-column:1/-1;grid-row:2}.two,.form{grid-template-columns:minmax(0,1fr)}.asof{grid-template-columns:auto minmax(0,1fr) auto}.asof label{grid-column:1;grid-row:1}.asof span{grid-column:2;grid-row:1;text-align:right}.asof .lnk{grid-column:3;grid-row:1}.asof #bPrev{grid-column:1;grid-row:2}.asof input{grid-column:2;grid-row:2}.asof #bNext{grid-column:3;grid-row:2}.seg{font-size:13px}.seg b{font-size:15px}table{font-size:13px}th,td{padding:6px 4px}.brand{width:100%}}
+@media(max-width:600px){.grow{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.grow .track,.grow .ribw{grid-column:1/-1;grid-row:2}.blurbs{grid-row:3}.two,.form{grid-template-columns:minmax(0,1fr)}.asof{grid-template-columns:auto minmax(0,1fr) auto}.asof label{grid-column:1;grid-row:1}.asof span{grid-column:2;grid-row:1;text-align:right}.asof .lnk{grid-column:3;grid-row:1}.asof #bPrev{grid-column:1;grid-row:2}.asof input{grid-column:2;grid-row:2}.asof #bNext{grid-column:3;grid-row:2}.seg{font-size:13px}.seg b{font-size:15px}table{font-size:13px}th,td{padding:6px 4px}.brand{width:100%}}
 @media(prefers-reduced-motion:reduce){.tank .fill{transition:none}}
 </style>
 </head>
@@ -227,10 +236,10 @@ summary{cursor:pointer;font-weight:600;font-size:18px;min-height:32px}
 <section class="band"><div class="wrap">
   <h2>How the numbers are made</h2>
   <div class="cols">
-    <p><b>Crop stage.</b> Growing degree days (GDD) are added up from the planting date with daily high and low temperatures. Corn and soybean use the 86/50 °F method; wheat uses a 32 °F base with an 86 °F cap (McMaster and Wilhelm, 1997). Stage targets come from university growth guides. Corn targets are adjusted for hybrid maturity and for late planting (Nielsen et al., 2002). Soybean flowering also depends on day length, so soybean dates are the roughest; use the field check to tune them.</p>
+    <p><b>Crop stage.</b> Growing degree days (GDD) are added up from the planting date with daily high and low temperatures. Each crop uses the base and cap from its own growth guide, shown next to the GDD total: for example corn and soybean 50/86 °F, wheat and barley 32/86 °F, cotton 60 °F with no cap (McMaster and Wilhelm, 1997). Stage targets come from university growth guides. Corn targets are adjusted for hybrid maturity and for late planting (Nielsen et al., 2002). Soybean flowering also depends on day length, so soybean dates are the roughest; use the field check to tune them.</p>
     <p><b>Soil water.</b> The root zone is treated as a bucket, the FAO-56 method (Allen et al., 1998). Bucket size is the water held between field capacity and the permanent wilting point for your soil texture (FAO-56 Table 19; Kirkham, 2023, ch. 10) times a rooting depth that grows with the crop. Each day the crop uses reference evapotranspiration times a crop coefficient that follows its stage (Kirkham, 2023, ch. 28). Rain goes in after runoff (USDA curve numbers), irrigation goes in, and anything above full drains away. Once the crop has used more than the readily available share, it is short of water and uses less (Ks).</p>
     <p><b>Dates.</b> Past days use recorded weather. The next 16 days use the forecast. After that, dates are projected with the 10-year average for your location, so treat them as a guide that firms up as the season goes. Freeze dates are the 10-year median at your location.</p>
-    <p><b>Job windows.</b> Each window is tied to crop stage and comes from peer-reviewed studies or extension guides listed below. Herbicide and fungicide timing on your product label always wins.</p>
+    <p><b>Job windows.</b> Each window is tied to crop stage and comes from peer-reviewed studies or extension guides listed below. The red pest and disease row shows when each common pest or disease for the crop is worth scouting; the thresholds are typical university numbers, so check your state guide. Herbicide and fungicide timing on your product label always wins.</p>
   </div>
   <details><summary>Assumptions to know</summary>
     <ul class="refs">
@@ -238,12 +247,13 @@ summary{cursor:pointer;font-weight:600;font-size:18px;min-height:32px}
       <li>Crop coefficients are FAO-56 single values without the humidity and wind adjustment; maximum rooting depths are corn 3.3 ft, soybean 3 ft, wheat 4 ft.</li>
       <li>Runoff uses curve numbers for straight-row crops in good condition on average antecedent moisture. Snow is counted as rain on the day it falls.</li>
       <li>Irrigation advice refills to about 90% of the root zone and assumes a pivot about 85% efficient.</li>
-      <li>Winter wheat fall stages count GDD from planting (Virginia Cooperative Extension 424-004). Spring stages count GDD from January 1, with targets set from typical leaf intervals and Great Plains timing; they are the least certain wheat numbers here, so use the field check in spring.</li>
+      <li>Winter wheat fall stages count GDD from planting (Virginia Cooperative Extension 424-004). Spring stages count GDD from January 1: jointing and heading follow the Kansas Mesonet rule (35% and 57% of the GDD from January 1 to maturity), with maturity set near 2,700 GDD to match typical central Kansas dates. They are still the least certain wheat numbers here, so use the field check in spring.</li>
+      <li>Pest and disease windows are set by crop stage only. The app does not yet read humidity or leaf wetness, so it cannot tell a high-risk week from a low-risk one; scout and use local disease forecasts.</li>
       <li>Corn hybrid black-layer target is about 2,650 GDD for a 108-day hybrid, plus or minus 25 GDD per day of relative maturity. Seed company GDD ratings for your hybrid are better when you have them.</li>
     </ul>
   </details>
   <details open><summary>Sources</summary><ol class="refs" id="refs"></ol></details>
-  <p class="ft">Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). ZIP lookup: Zippopotam.us. Address lookup: OpenStreetMap Nominatim. Your fields are saved only in this browser. Crop Dashboard v0.2.2</p>
+  <p class="ft">Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). ZIP lookup: Zippopotam.us. Address lookup: OpenStreetMap Nominatim. Your fields are saved only in this browser. Crop Dashboard v0.2.3</p>
 </div></section>
 </main>
 
@@ -279,7 +289,7 @@ hall:'Hall, M.R., Swanton, C.J., Anderson, G.W. (1992). The critical period of w
 lsnt:'Blackmer, A.M., Pottker, D., Cerrato, M.E., Webb, J. (1989). Correlations between soil nitrate concentrations in late spring and corn yields in Iowa. Journal of Production Agriculture 2:103-109.',
 bend:'Bender, R.R., Haegele, J.W., Ruffo, M.L., Below, F.E. (2013). Nutrient uptake, partitioning, and remobilization in modern, transgenic insect-protected maize hybrids. Agronomy Journal 105:161-170.',
 wise:'Wise, K., Mueller, D. (2011). Are fungicides no longer just for fungi? An analysis of foliar fungicide use in corn. APSnet Features. doi:10.1094/APSnetFeature-2011-0531.',
-kranz:'Kranz, W.L., Irmak, S., van Donk, S.J., Yonts, C.D., Martin, D.L. (2008). Irrigation management for corn. University of Nebraska-Lincoln Extension NebGuide G1850.',
+kranz:'Kranz, W.L., Irmak, S., van Donk, S.J., Yonts, C.D., Martin, D.L. (2008). Irrigation management for corn. University of Nebraska-Lincoln Extension NebGuide G1850 (about 2.25 in of water use from half milk line to black layer, as tabled in UNL CropWatch, 2023, Optimize those last few irrigations).',
 yld:'Nielsen, R.L. Estimating corn grain yield prior to harvest (yield component method). Purdue University, Corny News Network.',
 dry:'Nielsen, R.L. Field drydown of mature corn grain. Purdue University, Corny News Network (typical drydown about 0.4 to 0.8 points of moisture per day in September).',
 feh:'Fehr, W.R., Caviness, C.E. (1977). Stages of soybean development. Iowa State University Special Report 80.',
@@ -294,7 +304,7 @@ paul:'Paul, P.A., Lipps, P.E., Hershman, D.E., et al. (2008). Efficacy of triazo
 frz:'Shroyer, J.P., Mikesell, M.E., Paulsen, G.M. (1995). Spring freeze injury to Kansas wheat. Kansas State University Extension C-646.',
 tr55:'USDA Soil Conservation Service (1986). Urban Hydrology for Small Watersheds, TR-55 (curve numbers for row crops and small grain).',
 sax:'Saxton, K.E., Rawls, W.J. (2006). Soil water characteristic estimates by texture and organic matter for hydrologic solutions. Soil Science Society of America Journal 70:1569-1578.',
-okc:'Oklahoma State University Extension. Utilizing heat units in Oklahoma cotton production (DD60 targets after Kerby et al., 1987, Univ. of California Bulletin 1921, and Oosterhuis, 1990).',
+okc:'Oklahoma State University Extension. Utilizing heat units in Oklahoma cotton production (DD60 targets after Kerby et al., 1987, Univ. of California Bulletin 1921, and Oosterhuis, 1990; insect scouting can end at cutout plus about 250 DD60 for plant bugs, 350 for bollworm, 450 for stink bugs).',
 vand:'Vanderlip, R.L., Reeves, H.E. (1972). Growth stages of sorghum. Agronomy Journal 64:13-17 (GDD targets as used in the USDA FAS Crop Explorer sorghum model, base 50 F, cap 86 F).',
 ksor:'Ciampitti, I.A., Carcedo, A.P. (2023). Sorghum Growth and Development. Kansas State University Research and Extension MF3234.',
 bowl:'Bowling, R.D., Brewer, M.J., Kerns, D.L., et al. (2016). Sugarcane aphid (Hemiptera: Aphididae): a new pest on sorghum in North America. Journal of Integrated Pest Management 7(1):12.',
@@ -307,14 +317,30 @@ boot:'Boote, K.J. (1982). Growth stages of peanut (Arachis hypogaea L.). Peanut 
 awdn:'High Plains Regional Climate Center, University of Nebraska-Lincoln. AWDN crop coefficient and GDD stage tables for potato (base 45 F) and sugar beet (base 50 F, cap 86 F).',
 mbpot:'Shaykewich, C., Blatta, D. Heat units for potato production in Manitoba. Manitoba Agriculture (growth from 45 F, fastest near 70 F, stops near 86 F).',
 msub:'Michigan State University Extension. The clock is ticking for postemergence weed control strategies in sugar beets.',
+tamu:'Gerik, T., Bean, B., Vanderlip, R. (2003). Sorghum Growth and Development. Texas Cooperative Extension B-6137, Table 1 (GDD from planting for short- and long-season hybrids; the app uses their mean for growing point differentiation, flag leaf and half bloom).',
+ksw:'Kansas Mesonet, Kansas State University. Winter wheat phenology tool: jointing at about 35% and heading at about 57% of the GDD from January 1 to maturity (after Peairs and Armenta, 2010, Wheat Production and Pest Management for the Great Plains Region).',
+ksh:'Kansas State University Research and Extension (1997). Wheat Production Handbook C-529 (fall aphids and barley yellow dwarf; leaf and stripe rust).',
+ndsui:'NDSU Extension. North Dakota Field Crop Insect Management Guide E1143 (cereal aphids: 85% of stems infested before heading; wheat midge: 1 midge per 4 to 5 heads).',
+bcw:'Purdue University Extension, Field Crops IPM. Black cutworm in corn (treat when about 3% of plants are cut and larvae are present).',
+wbc:'University of Nebraska-Lincoln Extension. Western bean cutworm in corn (treat when 5 to 8% of plants have egg masses or small larvae).',
+isudf:'Iowa State University Extension and Outreach, Integrated Crop Management. Soybean defoliation thresholds (about 30% before bloom, 20% from bloom through pod fill).',
+isusb:'Iowa State University Extension and Outreach, Integrated Crop Management. Stink bugs in soybean (40 per 100 sweeps for grain, 20 for seed).',
+tamui:'Texas A&M AgriLife Extension. Managing insect and mite pests of sorghum (sorghum midge at bloom; headworms).',
+umna:'University of Minnesota Extension. Alfalfa weevil and potato leafhopper in alfalfa (weevil tip-feeding threshold; leafhopper sweep thresholds by plant height).',
+ricei:'University of Arkansas Division of Agriculture. Arkansas Rice Production Handbook MP192, insect management chapter (rice water weevil; rice stink bug thresholds of 5 and 10 per 10 sweeps in the first and second week of heading).',
+cpb:'Alyokhin, A., Baker, M., Mota-Sanchez, D., Dively, G., Grafius, E. (2008). Colorado potato beetle resistance to insecticides. American Journal of Potato Research 85:395-413.',
+ebl:'Pscheidt, J.W., Stevenson, W.R. (1986). Comparison of forecasting methods for control of potato early blight in Wisconsin. Plant Disease 70:915-920 (first fungicide near 300 P-days after emergence).',
+lbl:'Krause, R.A., Massie, L.B., Hyre, R.A. (1975). Blitecast: a computerized forecast of potato late blight. Plant Disease Reporter 59:95-98 (first spray after 18 severity values).',
+sbg:'NDSU Extension and University of Minnesota Extension. Sugarbeet Production Guide A1698 (root maggot fly monitoring; Cercospora leaf spot fungicide timing and daily infection values).',
+tr55a:'USDA Soil Conservation Service (1986). TR-55, Appendix A: hydrologic soil group by surface texture (sand, loamy sand, sandy loam A; loam, silt loam B; sandy clay loam C; clay loam, silty clay loam and finer D).',
 om:'Open-Meteo: ERA5 reanalysis (Hersbach et al., 2020, Quarterly Journal of the Royal Meteorological Society 146:1999-2049) for past weather, weather-model forecasts for 16 days, and FAO-56 Penman-Monteith reference evapotranspiration.'
 };
 const SK=Object.keys(SRC);
 const cite=k=>k.split(',').map(x=>'['+(SK.indexOf(x)+1)+']').join('');
 
-/* soils: name, field capacity, wilting point (m3/m3), hydrologic group. FAO-56 Table 19 midpoints; clay loam from Saxton and Rawls 2006 */
-const SOILS={sand:['Sand',.12,.045,'A'],lsand:['Loamy sand',.15,.065,'A'],sloam:['Sandy loam',.23,.11,'B'],loam:['Loam',.25,.12,'B'],siloam:['Silt loam',.29,.15,'B'],silt:['Silt',.32,.17,'B'],cloam:['Clay loam',.32,.20,'C'],sicl:['Silty clay loam',.335,.205,'C'],sic:['Silty clay',.36,.23,'D'],clay:['Clay',.36,.22,'D']};
-const CN={row:{A:67,B:78,C:85,D:89},grain:{A:63,B:75,C:83,D:87}};
+/* soils: name, field capacity, wilting point (m3/m3), hydrologic group. FAO-56 Table 19 midpoints; clay loam from Saxton and Rawls 2006 Table 3; hydrologic group by texture from TR-55 Appendix A */
+const SOILS={sand:['Sand',.12,.045,'A'],lsand:['Loamy sand',.15,.065,'A'],sloam:['Sandy loam',.23,.11,'A'],loam:['Loam',.25,.12,'B'],siloam:['Silt loam',.29,.15,'B'],silt:['Silt',.32,.17,'B'],cloam:['Clay loam',.36,.22,'D'],sicl:['Silty clay loam',.335,.205,'D'],sic:['Silty clay',.36,.23,'D'],clay:['Clay',.36,.22,'D']};
+const CN={row:{A:67,B:78,C:85,D:89},grain:{A:63,B:75,C:83,D:87},legume:{A:58,B:72,C:81,D:85}};
 
 /* act: [name, kind, from GDD, to GDD, why, sources]; GDD are reference values, scaled per field. 'H' = harvest */
 const J=x=>1e4+x; /* winter wheat spring stages: GDD counted from January 1 */
@@ -329,10 +355,12 @@ corn:{name:'Corn',base:50,cap:86,em:100,cn:'row',p:.55,zmax:1.0,root:[100,1420],
  ['Late-spring soil nitrate test','n',510,592,'Sample 0 to 12 in when corn is 6 to 12 in tall to fine-tune side-dress rate.','lsnt'],
  ['Side-dress nitrogen','n',428,756,'Get N on before rapid uptake starts around V8 to V10.','bend'],
  ['Peak water need, keep soil water up','water',1020,1686,'Water shortage from late vegetative through silking costs the most yield.','fao33,kirk'],
- ['Scout rootworm beetles and silk clipping','pest',1420,1686,'Check silks during pollination.','isuc'],
+ ['Scout black cutworm','pest',100,510,'Look for cut or wilted seedlings; treat when about 3% of plants are cut and larvae are still small.','bcw'],
+ ['Scout western bean cutworm egg masses','pest',1170,1686,'Check the upper leaves from late whorl to silk; treat at about 5 to 8% of plants with egg masses or small larvae.','wbc'],
+ ['Scout rootworm beetles and silk clipping','pest',1420,1686,'Treat if silks are clipped to under half an inch while pollination is still under way.','isuc'],
  ['Foliar fungicide decision','pest',1420,1686,'Scout for gray leaf spot, tar spot and other leaf disease; return is best when disease is present.','wise'],
  ['Pre-harvest yield estimate','scout',1830,2324,'Count ears and kernels (yield component method).','yld'],
- ['Last irrigation (about half milk line)','water',2324,2487,'From half milk line the crop needs only about 2.5 in more water to black layer.','kranz'],
+ ['Last irrigation (about half milk line)','water',2324,2487,'From half milk line the crop needs only about 2.25 in more water (about 13 days) to black layer.','kranz'],
  ['Harvest window','harv','H','H+21','Grain dries from about 32% at black layer; harvest near 20 to 25% or field-dry.','dry']]},
 soy:{name:'Soybean',base:50,cap:86,em:130,cn:'row',p:.5,zmax:.9,root:[130,1300],kc:[[0,.4],[430,.4],[1300,1.15],[2050,1.15],[2600,.5]],harvest:'R8',hdays:7,frostAt:'R7',
  mat:{label:'Maturity group',def:2.5,min:0,max:6,step:.1},
@@ -344,18 +372,22 @@ soy:{name:'Soybean',base:50,cap:86,em:130,cn:'row',p:.5,zmax:.9,root:[130,1300],
  ['White mold protective fungicide','pest',900,1300,'Protect flowers in fields with white mold history and a closing canopy.','pelt'],
  ['Scout soybean aphid','pest',900,1750,'Treat at about 250 aphids per plant with populations rising.','rags'],
  ['Leaf disease scouting, fungicide at R3','pest',1300,1500,'Frogeye leaf spot and other foliar disease; return is best when disease is present.','pelt'],
+ ['Scout leaf feeders (defoliation)','pest',900,2050,'Bean leaf beetle, Japanese beetle and caterpillars: treat at about 20% leaf loss from bloom through pod fill.','isudf'],
+ ['Scout stink bugs in pods','pest',1300,2050,'Sweep during pod set and fill; treat at about 40 stink bugs per 100 sweeps (20 for seed beans).','isusb'],
  ['Critical water period, pod set and fill','water',1300,2050,'Water shortage from R3 to R6 costs the most yield.','fao33,kirk'],
  ['Harvest window','harv','H','H+21','Seed dries to about 13% after 5 to 10 good drying days past R8.','ndsu']]},
-wwheat:{name:'Winter wheat',base:32,cap:86,em:235,cn:'grain',p:.55,zmax:1.2,jan:true,root:[235,J(1350)],kc:[[0,.4],[J(300),.4],[J(1100),1.15],[J(2050),1.15],[J(2450),.3]],harvest:'Feekes 11.4',hdays:0,
+wwheat:{name:'Winter wheat',base:32,cap:86,em:235,cn:'grain',p:.55,zmax:1.2,jan:true,root:[235,J(1540)],kc:[[0,.4],[J(400),.4],[J(1400),1.15],[J(2300),1.15],[J(2700),.3]],harvest:'Feekes 11.4',hdays:0,
  mat:{label:'Variety maturity',opts:[['early','Early'],['medium','Medium'],['late','Late']],def:'medium'},
- stages:[['Planted','Planted',0],['Feekes 1','Emergence',235],['Feekes 2','Tillering',775],['Feekes 5','Green-up done, leaf sheaths erect (GS 30)',J(400)],['Feekes 6','Jointing, first node',J(550)],['Feekes 8','Flag leaf visible',J(950)],['Feekes 10','Boot',J(1100)],['Feekes 10.5','Heading complete',J(1350)],['Feekes 10.5.1','Flowering',J(1500)],['Feekes 11.2','Soft dough',J(2050)],['Feekes 11.3','Physiological maturity',J(2450)],['Feekes 11.4','Harvest ripe',J(2700)]],
- src:'vt,mcm',freeze:true,
+ stages:[['Planted','Planted',0],['Feekes 1','Emergence',235],['Feekes 2','Tillering',775],['Feekes 5','Leaf sheaths erect (GS 30)',J(810)],['Feekes 6','Jointing, first node',J(945)],['Feekes 8','Flag leaf visible',J(1200)],['Feekes 10','Boot',J(1400)],['Feekes 10.5','Heading complete',J(1540)],['Feekes 10.5.1','Flowering',J(1650)],['Feekes 11.2','Soft dough',J(2300)],['Feekes 11.3','Physiological maturity',J(2700)],['Feekes 11.4','Harvest ripe',J(3250)]],
+ src:'vt,ksw,mcm',freeze:true,
  act:[['Check emergence and stand','scout',235,775,'Slow emergence past about 230 GDD points to dry soil, crusting or disease.','vt'],
- ['Spring nitrogen topdress','n',J(250),J(550),'Topdress at green-up to GS 30, before jointing.','vt'],
- ['Spring herbicide window','weed',J(200),J(550),'Most broadleaf herbicides must go on before jointing; read your label.','vt'],
- ['Foliar fungicide (flag leaf to heading)','pest',J(950),J(1350),'Protect the flag leaf when rust or leaf spots are present.','paul'],
- ['Head scab fungicide at flowering','pest',J(1500),J(1600),'Best from early flowering to about 6 days after.','paul'],
- ['Critical water period','water',J(1100),J(1500),'Boot through flowering is most sensitive to water shortage.','fao33,kirk'],
+ ['Scout aphids in the fall (barley yellow dwarf)','pest',235,775,'Greenbugs and bird cherry-oat aphids spread barley yellow dwarf in fall; check plants until growth stops.','ksh'],
+ ['Spring nitrogen topdress','n',J(250),J(810),'Topdress at green-up to GS 30, before jointing.','vt'],
+ ['Spring herbicide window','weed',J(200),J(810),'Most broadleaf herbicides must go on before jointing; read your label.','vt'],
+ ['Scout stripe and leaf rust','pest',J(810),J(1540),'Stripe rust shows first in cool, wet springs; rust reaching the upper leaves before heading calls for a fungicide.','ksh'],
+ ['Foliar fungicide (flag leaf to heading)','pest',J(1200),J(1540),'Protect the flag leaf when rust or leaf spots are present.','paul'],
+ ['Head scab fungicide at flowering','pest',J(1650),J(1770),'Best from early flowering to about 6 days after, most needed after warm, wet weather.','paul'],
+ ['Critical water period','water',J(1400),J(1650),'Boot through flowering is most sensitive to water shortage.','fao33,kirk'],
  ['Harvest window','harv','H','H+14','Harvest when grain is below about 13.5% moisture.','vt']]},
 swheat:{name:'Spring wheat',base:32,cap:86,em:180,cn:'grain',p:.55,zmax:1.2,root:[180,1400],kc:[[0,.3],[460,.3],[1300,1.15],[1950,1.15],[2300,.3]],harvest:'Feekes 11.4',hdays:0,
  mat:{label:'Variety maturity',opts:[['early','Early'],['medium','Medium'],['late','Late']],def:'medium'},
@@ -363,8 +395,10 @@ swheat:{name:'Spring wheat',base:32,cap:86,em:180,cn:'grain',p:.55,zmax:1.2,root
  src:'ndsuw,mcm',freeze:true,
  act:[['Check emergence and stand','scout',180,460,'Count plants per square foot.','ndsuw'],
  ['Post-emergence herbicide window','weed',460,880,'Most labels run from 3 leaves to before jointing; read your label.','ndsuw'],
- ['Foliar fungicide (flag leaf to heading)','pest',1160,1400,'Protect the flag leaf when leaf disease is present.','paul'],
- ['Head scab fungicide at flowering','pest',1500,1600,'Best from early flowering to about 6 days after.','paul'],
+ ['Scout cereal aphids','pest',460,1400,'Before heading, treat when about 85% of stems have at least one aphid.','ndsui'],
+ ['Foliar fungicide (flag leaf to heading)','pest',1160,1400,'Protect the flag leaf when tan spot, septoria or rust is present.','paul'],
+ ['Scout orange wheat blossom midge','pest',1300,1500,'Check heads at dusk from heading to flowering; treat at about 1 midge per 4 to 5 heads.','ndsui'],
+ ['Head scab fungicide at flowering','pest',1500,1600,'Best from early flowering to about 6 days after, most needed after warm, wet weather.','paul'],
  ['Critical water period','water',1300,1950,'Boot through soft dough is most sensitive to water shortage.','fao33,kirk'],
  ['Harvest window','harv','H','H+14','Harvest when grain is below about 13.5% moisture.','ndsuw']]}
 ,
@@ -374,27 +408,31 @@ cotton:{name:'Cotton',base:60,cap:130,em:55,cn:'row',p:.65,zmax:1.2,root:[55,825
  src:'okc,mcm',
  act:[['Check emergence and stand','scout',55,300,'Planting to emergence takes about 50 to 60 DD60.','okc'],
  ['Scout thrips','pest',55,400,'Seedlings are most at risk until the 4 to 5 true leaf stage.','okc'],
- ['Scout plant bugs, square retention','pest',505,1725,'Plant bug scouting can end about 250 to 350 DD60 after cutout.','okc'],
- ['Scout stink bugs','pest',825,1925,'Stink bug scouting can end about 450 to 550 DD60 after cutout.','okc'],
+ ['Scout plant bugs, square retention','pest',505,1675,'Plant bug scouting can end about 250 DD60 after cutout.','okc'],
+ ['Scout bollworm eggs and larvae','pest',825,1775,'Check terminals, squares and bolls; bollworm risk is low from about 350 DD60 after cutout.','okc'],
+ ['Scout stink bugs','pest',825,1875,'Stink bug sprays can end about 450 DD60 after cutout.','okc'],
  ['Critical water period, flowering and boll set','water',825,1725,'Water shortage during flowering and boll formation costs the most yield.','fao33,kirk'],
  ['Defoliation timing','harv',2200,2400,'Planting to harvest-ready is about 2,200 to 2,600 DD60.','okc'],
  ['Harvest window','harv','H','H+21','Harvest after defoliants work and bolls are open.','okc']]},
-sorghum:{name:'Grain sorghum',base:50,cap:86,em:126,cn:'row',p:.55,zmax:1.2,root:[126,1980],kc:[[0,.3],[794,.3],[1651,1.05],[2351,1.05],[3042,.55]],harvest:'GS9',hdays:14,frostAt:'GS9',
+sorghum:{name:'Grain sorghum',base:50,cap:86,em:126,cn:'row',p:.55,zmax:1.2,root:[126,1922],kc:[[0,.3],[794,.3],[1651,1.05],[2351,1.05],[3042,.55]],harvest:'GS9',hdays:14,frostAt:'GS9',
  mat:{label:'Hybrid maturity',opts:[['early','Early'],['medium','Medium'],['late','Late']],def:'medium'},
- stages:[['Planted','Planted',0],['GS0','Emergence',126],['GS2','Five leaf',794],['GS3','Growing point differentiation',1100],['GS4','Flag leaf visible',1450],['GS5','Boot',1651],['GS6','Half bloom',1980],['GS7','Soft dough',2351],['GS8','Hard dough',2777],['GS9','Physiological maturity (black layer)',3042]],
- src:'vand,ksor',
+ stages:[['Planted','Planted',0],['GS0','Emergence',126],['GS2','Five leaf',794],['GS3','Growing point differentiation',1145],['GS4','Flag leaf visible',1379],['GS5','Boot',1651],['GS6','Half bloom',1922],['GS7','Soft dough',2351],['GS8','Hard dough',2777],['GS9','Physiological maturity (black layer)',3042]],
+ src:'vand,tamu,ksor',
  act:[['Check emergence and stand','scout',126,794,'Count plants per foot of row.','ksor'],
- ['Keep weeds out early','weed',126,1100,'Weed competition costs most before growing point differentiation (GS 3).','ksor'],
- ['Side-dress nitrogen','n',500,1100,'Get N on before growing point differentiation, when uptake speeds up.','ksor'],
- ['Scout sugarcane aphid','pest',1450,2777,'Check undersides of leaves weekly from flag leaf through hard dough.','bowl'],
- ['Scout headworms','pest',1980,2351,'Shake heads from bloom through soft dough.','ksor'],
+ ['Keep weeds out early','weed',126,1145,'Weed competition costs most before growing point differentiation (GS 3).','ksor'],
+ ['Side-dress nitrogen','n',500,1145,'Get N on before growing point differentiation, when uptake speeds up.','ksor'],
+ ['Scout sugarcane aphid','pest',1379,2777,'Check undersides of leaves weekly from flag leaf through hard dough.','bowl'],
+ ['Scout sorghum midge at bloom','pest',1800,2050,'Check flowering heads in mid-morning; treat at about 1 midge per head while heads are blooming.','tamui'],
+ ['Scout headworms','pest',1922,2351,'Shake heads from bloom through soft dough; corn earworm and fall armyworm larvae feed on kernels.','ksor'],
  ['Critical water period, boot to soft dough','water',1651,2351,'Water shortage from boot through grain fill costs the most yield.','fao33,kirk,ksor'],
  ['Harvest window','harv','H','H+21','Grain dries down after black layer; harvest near 20% moisture or below.','ksor']]},
-alfalfa:{name:'Alfalfa (hay)',base:41,cap:86,em:0,cn:'grain',p:.55,zmax:1.2,root:[0,1],cut:true,kc:[[0,1]],harvest:'Cut 4',hdays:0,hlabel:'last planned cutting',plantLabel:'Spring green-up date (established stand)',
+alfalfa:{name:'Alfalfa (hay)',base:41,cap:86,em:0,cn:'legume',p:.55,zmax:1.2,root:[0,1],cut:true,kc:[[0,1]],harvest:'Cut 4',hdays:0,hlabel:'last planned cutting',plantLabel:'Spring green-up date (established stand)',
  mat:{label:'Days between cuttings',opts:[['28','28 days'],['33','33 days'],['38','38 days']],def:'33'},
  stages:[['Start','Spring green-up',0],['Cut 1','First cutting',725],['Cut 2','Second cutting','@Cut 1+I'],['Cut 3','Third cutting','@Cut 2+I'],['Cut 4','Fourth cutting','@Cut 3+I']],
- src:'alf',
- act:[['First cutting window','harv',700,750,'Plan the first cut near 700 to 750 GDD (base 41 F) for good forage quality.','alf'],
+ src:'alf,umna',
+ act:[['Scout alfalfa weevil','pest',200,725,'Larvae feed on tips before the first cut; treat at about 30 to 40% of tips damaged, or cut early if close to cutting.','umna'],
+ ['Scout potato leafhopper after first cut','pest','@Cut 1','@Cut 3','Sweep regrowth weekly; treat at about 0.2 per sweep under 3 in tall, 0.5 at 3 to 6 in, 1 at 6 to 12 in, 2 over 12 in.','umna'],
+ ['First cutting window','harv',700,750,'Plan the first cut near 700 to 750 GDD (base 41 F) for good forage quality.','alf'],
  ['Second cutting window','harv','@Cut 2-3','@Cut 2+3','Later cuts: check stand maturity (PEAQ or bud stage).','alf'],
  ['Third cutting window','harv','@Cut 3-3','@Cut 3+3','Later cuts: check stand maturity (PEAQ or bud stage).','alf'],
  ['Fourth cutting window','harv','@Cut 4-3','@Cut 4+3','Skip it if it falls in the fall rest period before a killing freeze.','isua']]},
@@ -404,7 +442,9 @@ rice:{name:'Rice (flooded)',base:50,cap:94,tncap:70,em:150,cn:'row',p:.2,zmax:.6
  src:'rice,ricep',
  act:[['Preflood nitrogen, then flood','n',500,700,'Apply preflood N to dry soil at 350 to 550 DD50 after emergence, then flood.','rice'],
  ['Midseason nitrogen check','n',1290,1500,'Check N need from beginning internode elongation.','rice'],
- ['Boot fungicide and sheath blight scouting','pest',1840,2230,'Boot-stage windows open about 390 DD50 before heading.','rice'],
+ ['Scout rice water weevil after flooding','pest',600,1100,'Larvae prune roots in the first 3 to 4 weeks after the permanent flood; core and wash roots to check.','ricei'],
+ ['Boot fungicide and sheath blight scouting','pest',1840,2230,'Sheath blight and blast: boot-stage windows open about 390 DD50 before heading.','rice'],
+ ['Scout rice stink bug at heading','pest',2230,'@R3+14','Sweep for 2 weeks after heading; treat at about 5 per 10 sweeps in week one and 10 per 10 sweeps in week two.','ricei'],
  ['Keep a steady flood','water',600,'@R3+25','Hold the flood from tillering until the drain date.','ricep'],
  ['Drain the flood','water','@Drain-5','@Drain+5','Drain 25, 30 or 40 days after 50% heading for long, medium or short grain.','rice'],
  ['Harvest window','harv','H','H+14','Harvest near 20% grain moisture.','rice']]},
@@ -414,7 +454,9 @@ peanut:{name:'Peanut',base:56,cap:95,em:130,cn:'row',p:.5,zmax:.9,root:[130,1070
  src:'pnut,boot',
  act:[['Check emergence and stand','scout',130,400,'Seedlings show in about 7 to 10 days in good conditions.','pnut'],
  ['Gypsum for Virginia types','n',535,750,'Apply landplaster around early bloom to early pegging.','pnut'],
- ['Leaf spot fungicide program','pest',535,2300,'Keep foliage protected from early bloom on; follow label intervals.','pnut'],
+ ['Thrips and tomato spotted wilt','pest',130,600,'Thrips feed on seedlings for the first 4 to 6 weeks and spread spotted wilt; use in-furrow or early foliar control.','pnut'],
+ ['Leaf spot fungicide program','pest',535,2300,'Early and late leaf spot: keep foliage protected from early bloom on; follow label intervals.','pnut'],
+ ['Southern stem rot (white mold)','pest',750,2300,'Hot weather and a closed canopy favor stem rot from pegging on; pick fungicides that also control it.','pnut'],
  ['Critical water period, pegging to pod fill','water',750,1870,'Water shortage while pegs and pods form costs the most yield.','fao33,kirk'],
  ['Check pod maturity (hull scrape)','scout',2300,2675,'Sample pods about 2 weeks before expected digging.','pnut'],
  ['Dig and harvest window','harv','@Dig','H+14','Vines need several dry days before combining and at least 4 days before a freeze.','pnut']]},
@@ -423,6 +465,9 @@ potato:{name:'Potato',base:45,cap:97,em:350,cn:'row',p:.35,zmax:.5,root:[350,182
  stages:[['Planted','Planted',0],['VE','Emergence',350],['Veg','Vegetative growth',847],['TI','Tuber initiation (about blossom)',1150],['Bulk','Tuber bulking',1821],['Max bulk','Maximum bulking',2833],['Senesce','Vines yellowing',3285],['Mature','Vine maturity',3950]],
  src:'awdn,mbpot',
  act:[['Check emergence and stand','scout',350,847,'Emergence often takes 2 to 4 weeks in cool soil.','mbpot'],
+ ['Scout Colorado potato beetle','pest',350,1821,'Overwintered adults and larvae defoliate young plants; rotate insecticide groups to slow resistance.','cpb'],
+ ['Early blight fungicide program','pest',1150,3285,'Start about when tubers set (near 300 P-days after emergence) and keep foliage protected.','ebl'],
+ ['Late blight watch','pest',1150,3950,'Begin protectant sprays at row closure or when local blight forecasts (18 severity values) say so; late blight spreads fast in cool, wet weather.','lbl'],
  ['Critical water period, tuber set and bulking','water',1150,2833,'Water shortage from tuber initiation through bulking cuts yield and quality.','fao33,kirk'],
  ['Harvest window','harv','H','H+21','Dig after vines die and skins set.','awdn']]},
 sbeet:{name:'Sugar beet',base:50,cap:86,em:120,cn:'row',p:.55,zmax:1.0,root:[120,1606],kc:[[0,.35],[558,.35],[1606,1.2],[2353,1.2],[2720,.7]],harvest:'Harvest',hdays:0,frostAt:'Harvest',
@@ -431,12 +476,14 @@ sbeet:{name:'Sugar beet',base:50,cap:86,em:120,cn:'row',p:.55,zmax:1.0,root:[120
  src:'awdn',
  act:[['Check emergence and stand','scout',120,558,'Count beets per 100 ft of row.','awdn'],
  ['Post-emergence weed control','weed',120,966,'Most beet weed programs run from cotyledon until rows close; read your labels.','msub'],
+ ['Scout sugar beet root maggot flies','pest',250,700,'Fly activity peaks in early summer; use sticky stakes and local fly forecasts where root maggot occurs.','sbg'],
+ ['Cercospora leaf spot fungicide program','pest',966,2353,'Start at first spots or when daily infection values say so; rotate fungicide groups.','sbg'],
  ['Critical water period, canopy growth','water',558,1789,'Keep soil water up while the canopy builds.','fao33,kirk'],
  ['Harvest window','harv','H','H+28','Harvest before a hard freeze (about 28 F) damages roots.','awdn']]}
 };
 /* barley: NDSU small-grain values, about 5% shorter than spring wheat */
 CROPS.barley=(()=>{const w=CROPS.swheat,sc=g=>typeof g==='number'?Math.round(g*.95):g;return Object.assign({},w,{name:'Barley (spring)',em:171,root:[171,1330],kc:w.kc.map(k=>[sc(k[0]),k[1]]),stages:w.stages.map(x=>[x[0],x[1],sc(x[2])]),freeze:false,
- act:w.act.filter(a=>!/scab/.test(a[0])).map(a=>[a[0],a[1],sc(a[2]),sc(a[3]),a[4],a[5]]).concat([['Head scab fungicide at full head emergence','pest',1330,1425,'For barley, protect heads as they fully emerge.','paul']])})})();
+ act:w.act.filter(a=>!/scab|midge/.test(a[0])).map(a=>[a[0],a[1],sc(a[2]),sc(a[3]),a[4],a[5]]).concat([['Head scab fungicide at full head emergence','pest',1330,1425,'For barley, protect heads as they fully emerge.','paul']])})})();
 
 const KC={scout:'var(--mutbar)',weed:'var(--grn)',n:'var(--soil)',pest:'var(--red)',water:'var(--h2o)',harv:'var(--gold)'};
 
@@ -572,7 +619,15 @@ function renderGantt(){const{s,hN,stages,acts,T}=R;const last=stages[stages.leng
  const today=T>=s&&T<=end?`<div class="todayline" style="left:calc(var(--lc) + ${P(T)/100} * var(--tw))"><span>${fmt(T)}</span></div>`:'';
  $('#ribSub').textContent=`Stages from ${R.C.name.toLowerCase()} growth guides, dated with ${W.demo?'sample':'your'} weather. ${R.rc!==1?'Adjusted to your field check. ':''}The black line is the viewing date.`;
  const head=`<div class="grow" style="border:0;padding-bottom:0"><div class="gname">Crop stage</div><div class="ribw"><div class="rib">${segs.map(o=>`<div class="seg" style="width:${(P(o.b)-P(o.a)).toFixed(2)}%;--c:${col(o.k)};background:color-mix(in oklab,${col(o.k)} 22%,var(--bg))" title="${esc(o.x.code+': '+o.x.name+', '+fmt(o.a))}"><b>${esc(o.x.code.replace('Feekes ','F'))}</b>${fmt(o.a)}</div>`).join('')}<div class="fut" style="left:${P(Math.max(T,s))}%"></div></div><div class="months">${ms}</div></div><div class="gdate">${hN?'Harvest ~'+fmt(hN):''}</div></div>`;
- const rows=acts.map(x=>`<div class="grow st-${x.st}"><div class="gname">${esc(x.name)}<small>${esc(x.why)} ${cite(x.src)}</small></div><div class="track"><div class="gb ${x.A.src==='n'?'n':''}" style="--c:${KC[x.kind]};left:${P(x.A.n)}%;width:${Math.max(.8,P(x.B.n)-P(x.A.n))}%"></div></div><div class="gdate">${x.A.src==='n'?'~':''}${fmt(x.A.n)} to ${fmt(x.B.n)}<em>${x.st==='done'?'done':x.st==='now'?'open now':x.A.src==='o'?'':x.A.src==='f'?'forecast':'projected'}</em></div></div>`).join('');
+ const stW=x=>x.st==='done'?'done':x.st==='now'?'open now':x.A.src==='o'?'':x.A.src==='f'?'forecast':'projected';
+ const one=x=>`<div class="grow st-${x.st}"><div class="gname">${esc(x.name)}<small>${esc(x.why)} ${cite(x.src)}</small></div><div class="track"><div class="gb ${x.A.src==='n'?'n':''}" style="--c:${KC[x.kind]};left:${P(x.A.n)}%;width:${Math.max(.8,P(x.B.n)-P(x.A.n))}%"></div></div><div class="gdate">${x.A.src==='n'?'~':''}${fmt(x.A.n)} to ${fmt(x.B.n)}<em>${stW(x)}</em></div></div>`;
+ /* all pest and disease windows share one row: numbered red bars, stacked when they overlap, with a red blurb for each below */
+ const pa=acts.filter(x=>x.kind==='pest'),lanes=[];
+ const pb=pa.map((x,k)=>{const a=P(x.A.n),b=Math.max(a+.8,P(x.B.n));let l=lanes.findIndex(e=>e<a-.5);if(l<0){l=lanes.length;lanes.push(b)}else lanes[l]=b;return`<div class="gb ${x.A.src==='n'?'n':''} ${x.st==='done'?'dn':''}" style="--c:${KC.pest};left:${a}%;width:${b-a}%;top:${3+l*17}px" title="${esc((k+1)+'. '+x.name+', '+fmt(x.A.n)+' to '+fmt(x.B.n))}"><b>${k+1}</b></div>`}).join('');
+ const nOpen=pa.filter(x=>x.st==='now').length,nNext=pa.filter(x=>x.st==='next').length;
+ const prow=pa.length?`<div class="grow pests"><div class="gname">Pests and disease<small>${pa.length} to watch for this crop. Numbers match the notes below.</small></div><div class="track" style="height:${6+lanes.length*17}px">${pb}</div><div class="gdate">${nOpen?nOpen+' open now':nNext?nNext+' still ahead':'all done'}<em>${pa.length} windows</em></div><div class="blurbs">${pa.map((x,k)=>`<div class="blurb st-${x.st}"><b>${k+1}. ${esc(x.name)}</b><span class="when">${x.A.src==='n'?'~':''}${fmt(x.A.n)} to ${fmt(x.B.n)}${stW(x)?', '+stW(x):''}</span>${esc(x.why)} ${cite(x.src)}</div>`).join('')}</div></div>`:'';
+ const oa=acts.filter(x=>x.kind!=='pest'),at=pa.length?oa.findIndex(x=>x.A.n>pa[0].A.n):-1;
+ const rows=oa.map((x,i)=>(i===at?prow:'')+one(x)).join('')+(at<0?prow:'');
  const g=$('#gantt');g.innerHTML=head+rows+today;
  const tl=g.querySelector('.todayline');if(tl){const tr=g.querySelector('.track'),gr=g.getBoundingClientRect(),rr=tr.getBoundingClientRect();tl.style.setProperty('--lc',(rr.left-gr.left)+'px');tl.style.setProperty('--tw',rr.width+'px')}}
 function renderSide(){const f=field(),{wb,T,s}=R,now=wb.filter(x=>x.n<=T),w=now[now.length-1];const box=$('#wside');
