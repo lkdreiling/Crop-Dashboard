@@ -58,6 +58,44 @@ Every job window and calculation in the app cites one of these by number in brac
 54. NDSU Extension and University of Minnesota Extension. Sugarbeet Production Guide A1698 (root maggot fly monitoring; Cercospora leaf spot fungicide timing and daily infection values).
 55. USDA Soil Conservation Service (1986). TR-55, Appendix A: hydrologic soil group by surface texture (sand, loamy sand, sandy loam A; loam, silt loam B; sandy clay loam C; clay loam, silty clay loam and finer D).
 56. Open-Meteo: ERA5 reanalysis (Hersbach et al., 2020, Quarterly Journal of the Royal Meteorological Society 146:1999-2049) for past weather, weather-model forecasts for 16 days, and FAO-56 Penman-Monteith reference evapotranspiration.
+57. Telenko, D., Bish, M., Camiletti, B., Chilvers, M., Jackson-Ziems, T., et al. (2026). An Overview of Tar Spot. Crop Protection Network CPN-2012 (established in the Midwest and Northeast; one fungicide at VT to R3 most consistent).
+58. Bradley, C., Allen, T., Faske, T., Isakeit, T., Jackson-Ziems, T., et al. (2019). An Overview of Southern Rust. Crop Protection Network CPN-2009 (worst in the South; fungicide by growth stage when rust is first found).
+59. McCornack, B.P., Whitworth, R.J. (2022). Corn Insect Pest Management. Kansas State University Research and Extension MF810 (southwestern corn borer 20 to 25% of plants infested; spider mites tassel to soft dough; fall armyworm in whorl and silking corn).
+60. Whitworth, R.J., McCornack, B.P., Michaud, J.P. (2021). Soybean Insect Pest Management. Kansas State University Research and Extension MF743 (Dectes stem borer; soybean podworm at 1 small larva per foot of row).
+61. LSU AgCenter (2023). Monitoring and management of redbanded stink bugs in soybean (4 per 25 sweeps; keep control past R6).
+62. Reisig, D. (2020, revised 2024). Kudzu Bug. NC State Extension (wait for nymphs; after mid-July treat at 1 nymph per sweep).
+63. Royer, T.A., Edwards, J., Giles, K.L. Hessian Fly Management in Oklahoma Winter Wheat. Oklahoma State University Extension (destroy volunteer at least 2 weeks before emergence; October planting lowers fall risk).
+64. Varenhorst, A., Strunk, C., Byamukama, E. (2022). Pre-plant wheat streak mosaic disease management strategies. South Dakota State University Extension (volunteer and grassy weeds dead at least 2 weeks before planting).
+65. Knodel, J., Shanower, T., Beauzay, P. (2025). Wheat Stem Sawfly in North Dakota: Integrated Pest Management. NDSU Extension E1479 (split stems before harvest; swath above 15% infested once kernels are below 40% moisture).
+66. Texas A&M AgriLife Extension Entomology. Managing Cotton Insects in Texas: early-season pests (cotton fleahopper 10 to 30 per 100 plants during the first 3 weeks of squaring).
+67. USDA Agricultural Marketing Service. Pesticide Recordkeeping Program, 7 CFR Part 110 (restricted-use pesticide records for private applicators: within 14 days, kept 2 years). Used for the Records page checklist.
+
+## Regional pests (v0.3.0)
+
+The app finds the state from the location (the State menu in the field form wins, then the ZIP or address lookup, then the place name, then the nearest state center for a typed latitude, longitude) and groups states into extension regions whose land-grant guides share most of the same pests:
+
+| Region | States | Guides drawn on |
+|---|---|---|
+| Corn Belt | IA IL IN OH MO MN WI MI | Iowa State, Illinois, Purdue, Ohio State, Missouri, Minnesota, Wisconsin, Michigan State |
+| Northern Plains | ND SD MT WY | NDSU, South Dakota State, Montana State, Wyoming |
+| Central Plains | NE KS CO | Nebraska, K-State, Colorado State |
+| Southern Plains | OK TX NM | Oklahoma State, Texas A&M, New Mexico State |
+| Mid-South | AR LA MS TN KY | Arkansas, LSU, Mississippi State, Tennessee, Kentucky |
+| Southeast | AL GA FL SC NC VA | Auburn, Georgia, Florida, Clemson, NC State, Virginia Tech |
+| Northeast | PA NY NJ MD DE WV DC and New England | Penn State, Cornell, Rutgers, Maryland, UMass |
+| Pacific Northwest | WA OR ID | Washington State, Oregon State, Idaho |
+| Far West | CA NV UT AZ | UC IPM, Utah State, Nevada, Arizona |
+
+Alaska, Hawaii and places outside the US show every pest. Hidden pests are counted under the red row with a link to show them.
+
+Where each regional item shows (everything not listed shows everywhere):
+
+* Corn: black cutworm, all regions east of the Rockies [44]; western bean cutworm and rootworm silk clipping, Corn Belt, Northern and Central Plains, Northeast [45, 6]; tar spot, Corn Belt, Central Plains, Northeast [57]; southern rust, Southeast, Mid-South, Southern and Central Plains, Corn Belt [58]; southwestern corn borer, Central and Southern Plains, Mid-South [59]; spider mites, Central and Southern Plains, Far West [59]; fall armyworm in whorl and ear, Southern Plains, Mid-South, Southeast [59].
+* Soybean: white mold, northern regions and Pacific Northwest [20]; soybean aphid, Corn Belt, Northern and Central Plains, Northeast [19, 60]; soybean podworm, Central and Southern Plains, Mid-South, Southeast [60]; Dectes stem borer, Central and Southern Plains, Mid-South [60]; redbanded stink bug, Mid-South, Southern Plains, Southeast [61]; kudzu bug, Southeast and Tennessee [62].
+* Winter wheat: Hessian fly, Central and Southern Plains, Corn Belt, Mid-South, Southeast [63]; wheat streak mosaic and curl mites, Northern, Central and Southern Plains, Pacific Northwest [64]; wheat stem sawfly, Northern Plains, Colorado, Nebraska [65]; head scab, humid regions (not the Southern Plains or the West) [23].
+* Spring wheat and barley: wheat midge, Northern Plains and Minnesota [43]; wheat stem sawfly (wheat only), Northern Plains, Minnesota, Colorado, Nebraska [65]; head scab, Northern Plains, Corn Belt, Northeast [23].
+* Cotton: cotton fleahopper, Southern and Central Plains [66]. Sorghum midge: Southern and Central Plains, Mid-South, Southeast [48]. Potato leafhopper in alfalfa: east of the Rockies [49]. Sugar beet root maggot: Northern Plains, Minnesota, Pacific Northwest, Central Plains [54].
+* Regions are by whole state, so a big state like Texas or Nebraska gets one list. This is a judgment from the guides above, not a published map; the State menu and the Show them link are there for edge cases.
 
 ## Assumptions
 
@@ -70,6 +108,7 @@ Every job window and calculation in the app cites one of these by number in brac
 - Estimated in-between stages (interpolated between published points, flagged in CLAUDE.md): cotton cutout (about 1,425 DD60; no published DD60 for cutout was found, and the Oklahoma State cutout-based scouting cutoffs hang off it); rice stages (converted from FSA2124 day counts for a May 1 emergence at about 25 DD50 a day); peanut R1 to R7 (spread across the published 2,650 to 2,700 GDD maturity); barley (spring wheat values less 5%).
 - Summer crops stop at the median first 28 F freeze; a stage not reached by then shows as not reached.
 - Soils: FAO-56 Table 19 midpoints, except clay loam from Saxton and Rawls (2006) Table 3 (36% and 22%; v0.2.2 had 32% and 20%, which are Rawls et al. 1982 values). Hydrologic soil group by texture follows TR-55 Appendix A [55] (sandy loam A, clay loam and silty clay loam D; v0.2.2 had B, C, C). Alfalfa uses the TR-55 curve numbers for close-seeded legumes (58, 72, 81, 85).
+- Stage windows for the regional pests added in v0.3.0 are Claude's mapping of each guide's timing (for example "mid-July to mid-August" or "first 3 weeks of squaring") onto the crop's GDD stage table; check them against your state guide.
 - Pest and disease windows come from crop stage only. Thresholds are typical university numbers from the cited guides and vary by state. The app does not read humidity, dew or leaf wetness, so it cannot rate disease risk for a given week.
 
 ## Audit log

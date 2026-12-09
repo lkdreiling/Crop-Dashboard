@@ -24,6 +24,8 @@ Running list of fixes, features, and edits we're working through. Check items of
   - **Goal:** Replace the interpolated stage targets listed in SOURCES.md (cotton cutout, rice, peanut, barley) with published tables. Sorghum done in v0.2.3 (Texas B-6137).
 - [ ] 11. 🍄 Weather-driven disease risk
   - **Goal:** Pull hourly humidity and dew point and add risk ratings (e.g. late blight severity values, head scab risk, Cercospora DIV) on top of the stage-based pest windows.
+- [ ] 12. 🗺️ Finer pest regions
+  - **Goal:** Split big states (Texas, California, Nebraska east and west) and use county or climate zone instead of state for regional pests.
 - [ ] 7. 🌬️ FAO-56 Kc climate adjustment
   - **Goal:** Adjust mid- and late-season Kc for wind and minimum humidity.
 
@@ -32,4 +34,5 @@ Running list of fixes, features, and edits we're working through. Check items of
 ## ✅ Completed
 
 - [x] 6. 🌽 More crops: cotton, grain sorghum, alfalfa, rice, barley, peanut, potato, sugar beet (v0.2.0).
+- [x] 13. 🧾 Application records page (CSV export, print, REI and PHI reminders) and regional pest lists by state from extension guides (v0.3.0).
 - [x] 10. 🎚️ Date slider drives every section, stays on screen, and spans the whole season across New Year (v0.2.0).

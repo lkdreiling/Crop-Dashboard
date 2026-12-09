@@ -155,11 +155,37 @@ summary{cursor:pointer;font-weight:600;font-size:18px;min-height:32px}
 @media(max-width:900px){.hero,.wgrid{grid-template-columns:minmax(0,1fr)}.tankbox{grid-template-columns:90px minmax(0,1fr)}.tank{height:180px}}
 @media(max-width:600px){.grow{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.grow .track,.grow .ribw{grid-column:1/-1;grid-row:2}.blurbs{grid-row:3}.two,.form{grid-template-columns:minmax(0,1fr)}.asof{grid-template-columns:auto minmax(0,1fr) auto}.asof label{grid-column:1;grid-row:1}.asof span{grid-column:2;grid-row:1;text-align:right}.asof .lnk{grid-column:3;grid-row:1}.asof #bPrev{grid-column:1;grid-row:2}.asof input{grid-column:2;grid-row:2}.asof #bNext{grid-column:3;grid-row:2}.seg{font-size:13px}.seg b{font-size:15px}table{font-size:13px}th,td{padding:6px 4px}.brand{width:100%}}
 @media(prefers-reduced-motion:reduce){.tank .fill{transition:none}}
+.tabs{display:flex;gap:2px}
+.tabs a{color:#fff;text-decoration:none;font-weight:600;padding:0 12px;border-radius:8px;min-height:44px;display:inline-flex;align-items:center}
+.tabs a:hover{background:rgba(255,255,255,.12)}
+.tabs a[aria-current=page]{background:rgba(255,255,255,.2);box-shadow:inset 0 -3px 0 #fff}
+.tabs a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+body.onrec #fsel,body.onrec #ysel,body.onrec #bEdit,body.onrec #bNew{display:none}
+.pair{display:flex;gap:6px}.pair input{flex:1 1 5em;width:5em}.pair select{flex:1 1 10em}.pair .unit{align-self:center;color:var(--mut);padding-left:4px}
+.recbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:28px 0 6px;padding-top:18px;border-top:1.5px solid var(--line)}
+.recbar>div{display:grid;gap:4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(17em,1fr));gap:12px;margin:8px 0 18px}
+.card{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg);display:grid;gap:4px;align-content:start}
+.card.editing{border-color:var(--h2o);box-shadow:0 0 0 2px var(--h2o)}
+.card .ch{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.card .cp{font-weight:600;font-size:17px;line-height:1.3}
+.card .dl{font-size:14px;margin-top:4px}
+.card .dd,.card dd{white-space:normal}
+.tag{font-size:13px;border-radius:4px;padding:0 6px;background:var(--card);color:var(--mut);font-weight:600;white-space:nowrap}
+.card .acts{display:flex;flex-wrap:wrap;gap:2px 8px;margin-top:4px}
+.lnk.del{color:var(--red)}
+.ponly{display:none}
+.regnote{grid-column:1/-1;font-size:14px;color:var(--mut);position:relative;z-index:3;background:var(--card)}
+.regnote .lnk{min-height:32px;font-size:14px}
+.blurb.away{border-left-style:dashed}
+.nowlink{margin:10px 0 0;font-size:15px}
+@media print{.bar,.asofbar,#msg,#setup,#af,.recbar,#rCount,#rList,#recs details,#recs>.wrap>h2,#recs>.wrap>.sub{display:none!important}body.onrec main{display:none!important}.ponly{display:block!important}#recs{padding:0}#rTable table{font-size:10px}#rTable th,#rTable td{white-space:normal;padding:3px 4px;border:1px solid #999;text-align:left;font-size:10px}}
 </style>
 </head>
 <body>
 <header class="bar"><div class="wrap">
   <div class="brand">Crop Dashboard</div>
+  <nav class="tabs" aria-label="Pages"><a href="#" id="tDash" aria-current="page">Dashboard</a><a href="#records" id="tRec">Records</a></nav>
   <select id="fsel" aria-label="Choose a field"></select>
   <button id="bEdit" type="button">Edit field</button>
   <button id="bNew" type="button">New field</button>
@@ -175,12 +201,15 @@ summary{cursor:pointer;font-weight:600;font-size:18px;min-height:32px}
     <div id="matBox"></div>
     <div><label for="fPlant">Planting date</label><input id="fPlant" type="date" required></div>
     <div class="full"><label for="fLoc">Location <span class="help">ZIP code, address or town, or latitude, longitude</span></label><input id="fLoc" required placeholder="50010   or   1200 Main St, Ames IA   or   42.03, -93.62"></div>
+    <div><label for="fSt">State <span class="help">(picks the pest list)</span></label><select id="fSt"></select></div>
     <div><label for="fSoil">Soil texture <span class="help">(top 3 ft)</span></label><select id="fSoil"></select><span class="help">Not sure? Look it up on <a href="https://websoilsurvey.nrcs.usda.gov/" target="_blank" rel="noopener">Web Soil Survey</a>.</span></div>
     <div><label for="fInit">Soil moisture at planting</label><select id="fInit"><option value="100">Full (field capacity)</option><option value="85">Mostly full</option><option value="65">About two-thirds</option><option value="50">About half</option><option value="30">Dry</option></select></div>
     <div class="full chk"><input id="fIrr" type="checkbox"><label for="fIrr">This field is irrigated (show irrigation timing and amounts)</label></div>
     <div class="full row"><button type="submit">Save field</button><button type="button" class="sec" id="bCancel">Cancel</button><button type="button" class="danger" id="bDel">Delete field</button><span id="fErr" class="warnline"></span></div>
   </form>
 </div></section>
+
+<section class="band" id="recs" hidden></section>
 
 <div class="asofbar"><div class="wrap asof"><label for="asof">Viewing</label><button type="button" class="stp" id="bPrev" aria-label="Back one week">&lsaquo;</button><input type="range" id="asof" min="0" max="1" step="1" value="0" aria-describedby="asofL"><button type="button" class="stp" id="bNext" aria-label="Forward one week">&rsaquo;</button><span id="asofL"></span><button type="button" class="lnk" id="bToday">Today</button></div></div>
 <main>
@@ -240,7 +269,7 @@ summary{cursor:pointer;font-weight:600;font-size:18px;min-height:32px}
     <p><b>Crop stage.</b> Growing degree days (GDD) are added up from the planting date with daily high and low temperatures. Each crop uses the base and cap from its own growth guide, shown next to the GDD total: for example corn and soybean 50/86 °F, wheat and barley 32/86 °F, cotton 60 °F with no cap (McMaster and Wilhelm, 1997). Stage targets come from university growth guides. Corn targets are adjusted for hybrid maturity and for late planting (Nielsen et al., 2002). Soybean flowering also depends on day length, so soybean dates are the roughest; use the field check to tune them.</p>
     <p><b>Soil water.</b> The root zone is treated as a bucket, the FAO-56 method (Allen et al., 1998). Bucket size is the water held between field capacity and the permanent wilting point for your soil texture (FAO-56 Table 19; Kirkham, 2023, ch. 10) times a rooting depth that grows with the crop. Each day the crop uses reference evapotranspiration times a crop coefficient that follows its stage (Kirkham, 2023, ch. 28). Rain goes in after runoff (USDA curve numbers), irrigation goes in, and anything above full drains away. Once the crop has used more than the readily available share, it is short of water and uses less (Ks).</p>
     <p><b>Dates.</b> Past days use recorded weather. The next 16 days use the forecast. After that, dates are projected with the 10-year average for your location, so treat them as a guide that firms up as the season goes. Freeze dates are the 10-year median at your location.</p>
-    <p><b>Job windows.</b> Each window is tied to crop stage and comes from peer-reviewed studies or extension guides listed below. The red pest and disease row shows when each common pest or disease for the crop is worth scouting; the thresholds are typical university numbers, so check your state guide. Herbicide and fungicide timing on your product label always wins.</p>
+    <p><b>Job windows.</b> Each window is tied to crop stage and comes from peer-reviewed studies or extension guides listed below. The red pest and disease row shows when each pest or disease is worth scouting. The list is picked for your state's region (for example the Central Plains: Nebraska, Kansas and Colorado) from land-grant extension guides of that region and its neighbors, so a field in Kansas sees southwestern corn borer and wheat streak mosaic but not kudzu bug; a link under the row shows the rest. Thresholds are typical university numbers, so check your state guide. Herbicide and fungicide timing on your product label always wins.</p>
   </div>
   <details><summary>Assumptions to know</summary>
     <ul class="refs">
@@ -254,7 +283,7 @@ summary{cursor:pointer;font-weight:600;font-size:18px;min-height:32px}
     </ul>
   </details>
   <details open><summary>Sources</summary><ol class="refs" id="refs"></ol></details>
-  <p class="ft">Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). ZIP lookup: Zippopotam.us. Address lookup: OpenStreetMap Nominatim. Your fields are saved only in this browser. Crop Dashboard v0.2.4</p>
+  <p class="ft">Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). ZIP lookup: Zippopotam.us. Address lookup: OpenStreetMap Nominatim. Your fields are saved only in this browser. Crop Dashboard v0.3.0</p>
 </div></section>
 </main>
 
@@ -334,7 +363,18 @@ ebl:'Pscheidt, J.W., Stevenson, W.R. (1986). Comparison of forecasting methods f
 lbl:'Krause, R.A., Massie, L.B., Hyre, R.A. (1975). Blitecast: a computerized forecast of potato late blight. Plant Disease Reporter 59:95-98 (first spray after 18 severity values).',
 sbg:'NDSU Extension and University of Minnesota Extension. Sugarbeet Production Guide A1698 (root maggot fly monitoring; Cercospora leaf spot fungicide timing and daily infection values).',
 tr55a:'USDA Soil Conservation Service (1986). TR-55, Appendix A: hydrologic soil group by surface texture (sand, loamy sand, sandy loam A; loam, silt loam B; sandy clay loam C; clay loam, silty clay loam and finer D).',
-om:'Open-Meteo: ERA5 reanalysis (Hersbach et al., 2020, Quarterly Journal of the Royal Meteorological Society 146:1999-2049) for past weather, weather-model forecasts for 16 days, and FAO-56 Penman-Monteith reference evapotranspiration.'
+om:'Open-Meteo: ERA5 reanalysis (Hersbach et al., 2020, Quarterly Journal of the Royal Meteorological Society 146:1999-2049) for past weather, weather-model forecasts for 16 days, and FAO-56 Penman-Monteith reference evapotranspiration.',
+cpnts:'Telenko, D., Bish, M., Camiletti, B., Chilvers, M., Jackson-Ziems, T., et al. (2026). An Overview of Tar Spot. Crop Protection Network CPN-2012 (established in the Midwest and Northeast; one fungicide at VT to R3 most consistent).',
+cpnsr:'Bradley, C., Allen, T., Faske, T., Isakeit, T., Jackson-Ziems, T., et al. (2019). An Overview of Southern Rust. Crop Protection Network CPN-2009 (worst in the South; fungicide by growth stage when rust is first found).',
+ksci:'McCornack, B.P., Whitworth, R.J. (2022). Corn Insect Pest Management. Kansas State University Research and Extension MF810 (southwestern corn borer 20 to 25% of plants infested; spider mites tassel to soft dough; fall armyworm in whorl and silking corn).',
+kssi:'Whitworth, R.J., McCornack, B.P., Michaud, J.P. (2021). Soybean Insect Pest Management. Kansas State University Research and Extension MF743 (Dectes stem borer; soybean podworm at 1 small larva per foot of row).',
+lsurb:'LSU AgCenter (2023). Monitoring and management of redbanded stink bugs in soybean (4 per 25 sweeps; keep control past R6).',
+ncsukb:'Reisig, D. (2020, revised 2024). Kudzu Bug. NC State Extension (wait for nymphs; after mid-July treat at 1 nymph per sweep).',
+okhf:'Royer, T.A., Edwards, J., Giles, K.L. Hessian Fly Management in Oklahoma Winter Wheat. Oklahoma State University Extension (destroy volunteer at least 2 weeks before emergence; October planting lowers fall risk).',
+sdwsm:'Varenhorst, A., Strunk, C., Byamukama, E. (2022). Pre-plant wheat streak mosaic disease management strategies. South Dakota State University Extension (volunteer and grassy weeds dead at least 2 weeks before planting).',
+ndwss:'Knodel, J., Shanower, T., Beauzay, P. (2025). Wheat Stem Sawfly in North Dakota: Integrated Pest Management. NDSU Extension E1479 (split stems before harvest; swath above 15% infested once kernels are below 40% moisture).',
+tamct:'Texas A&M AgriLife Extension Entomology. Managing Cotton Insects in Texas: early-season pests (cotton fleahopper 10 to 30 per 100 plants during the first 3 weeks of squaring).',
+amsrk:'USDA Agricultural Marketing Service. Pesticide Recordkeeping Program, 7 CFR Part 110 (restricted-use pesticide records for private applicators: within 14 days, kept 2 years).'
 };
 const SK=Object.keys(SRC);
 const cite=k=>k.split(',').map(x=>'['+(SK.indexOf(x)+1)+']').join('');
@@ -356,10 +396,15 @@ corn:{name:'Corn',base:50,cap:86,em:100,cn:'row',p:.55,zmax:1.0,root:[100,1420],
  ['Late-spring soil nitrate test','n',510,592,'Sample 0 to 12 in when corn is 6 to 12 in tall to fine-tune side-dress rate.','lsnt'],
  ['Side-dress nitrogen','n',428,756,'Get N on before rapid uptake starts around V8 to V10.','bend'],
  ['Peak water need, keep soil water up','water',1020,1686,'Water shortage from late vegetative through silking costs the most yield.','fao33,kirk'],
- ['Scout black cutworm','pest',100,510,'Look for cut or wilted seedlings; treat when about 3% of plants are cut and larvae are still small.','bcw'],
- ['Scout western bean cutworm egg masses','pest',1170,1686,'Check the upper leaves from late whorl to silk; treat at about 5 to 8% of plants with egg masses or small larvae.','wbc'],
- ['Scout rootworm beetles and silk clipping','pest',1420,1686,'Treat if silks are clipped to under half an inch while pollination is still under way.','isuc'],
+ ['Scout black cutworm','pest',100,510,'Look for cut or wilted seedlings; treat when about 3% of plants are cut and larvae are still small.','bcw','cb,np,cp,sp,ms,se,ne'],
+ ['Scout western bean cutworm egg masses','pest',1170,1686,'Check the upper leaves from late whorl to silk; treat at about 5 to 8% of plants with egg masses or small larvae.','wbc','cb,np,cp,ne'],
+ ['Scout rootworm beetles and silk clipping','pest',1420,1686,'Treat if silks are clipped to under half an inch while pollination is still under way.','isuc','cb,np,cp,ne'],
  ['Foliar fungicide decision','pest',1420,1686,'Scout for gray leaf spot, tar spot and other leaf disease; return is best when disease is present.','wise'],
+ ['Tar spot fungicide window','pest',1420,1830,'Look for raised black specks on leaves; one fungicide from tassel to milk (VT to R3) pays back most often. Cool (60 to 74 °F), damp weather favors it.','cpnts','cb,cp,ne'],
+ ['Scout southern rust','pest',1420,1981,'Orange pustules on the upper leaf surface; spray if found from tassel to milk, at dough only under heavy pressure. Warm (near 80 °F), humid weather favors it.','cpnsr','se,ms,sp,cp,cb'],
+ ['Scout southwestern corn borer eggs','pest',1420,1981,'Second-generation moths lay eggs from mid-July to mid-August; treat at about 20 to 25% of plants infested, and harvest girdled fields first.','ksci','cp,sp,ms'],
+ ['Scout spider mites','pest',1170,1981,'Hot, dry weather flares mites from tassel through soft dough; treat when colonies cover the lower leaves and are spreading up and across the field.','ksci','cp,sp,w'],
+ ['Scout fall armyworm in whorl and ear','pest',592,1686,'Whorl feeding is rarely worth a spray (about 75% of plants infested); on silking corn, treat small larvae before they bore into ears.','ksci','sp,ms,se'],
  ['Pre-harvest yield estimate','scout',1830,2324,'Count ears and kernels (yield component method).','yld'],
  ['Last irrigation (about half milk line)','water',2324,2487,'From half milk line the crop needs only about 2.25 in more water (about 13 days) to black layer.','kranz'],
  ['Harvest window','harv','H','H+21','Grain dries from about 32% at black layer; harvest near 20 to 25% or field-dry.','dry']]},
@@ -370,11 +415,15 @@ soy:{name:'Soybean',base:50,cap:86,em:130,cn:'row',p:.5,zmax:.9,root:[130,1300],
  act:[['Check emergence and stand count','scout',130,330,'Count plants per foot of row; replant decisions are best made early.','ped'],
  ['Keep weeds out (critical period)','weed',330,1300,'Weeds from about V2 to R3 reduce yield most.','vack'],
  ['Post-emergence herbicide window','weed',200,900,'Most soybean post labels end at R1 or R2; read your label and any date cut-offs.','vack'],
- ['White mold protective fungicide','pest',900,1300,'Protect flowers in fields with white mold history and a closing canopy.','pelt'],
- ['Scout soybean aphid','pest',900,1750,'Treat at about 250 aphids per plant with populations rising.','rags'],
+ ['White mold protective fungicide','pest',900,1300,'Protect flowers in fields with white mold history and a closing canopy.','pelt','cb,np,cp,ne,nw'],
+ ['Scout soybean aphid','pest',900,1750,'Treat at about 250 aphids per plant with populations rising.','rags','cb,np,cp,ne'],
  ['Leaf disease scouting, fungicide at R3','pest',1300,1500,'Frogeye leaf spot and other foliar disease; return is best when disease is present.','pelt'],
  ['Scout leaf feeders (defoliation)','pest',900,2050,'Bean leaf beetle, Japanese beetle and caterpillars: treat at about 20% leaf loss from bloom through pod fill.','isudf'],
  ['Scout stink bugs in pods','pest',1300,2050,'Sweep during pod set and fill; treat at about 40 stink bugs per 100 sweeps (20 for seed beans).','isusb'],
+ ['Scout soybean podworm (corn earworm)','pest',900,1750,'Look for small larvae on blooms and young pods; treat at about 1 small worm per foot of row.','kssi','cp,sp,ms,se'],
+ ['Scout redbanded stink bug','pest',1300,2400,'The most damaging stink bug in the Gulf South; treat at about 4 per 25 sweeps and keep checking past R6.','lsurb','ms,sp,se'],
+ ['Scout kudzu bug','pest',520,2400,'Wait until nymphs show up on soybean; after mid-July, treat at about 1 nymph per sweep.','ncsukb','se,TN'],
+ ['Dectes stem borer: split stems, harvest early','pest',1750,2600,'Larvae tunnel stems and girdle them at maturity. Split stems in late summer; harvest infested fields first, before plants lodge.','kssi','cp,sp,ms'],
  ['Critical water period, pod set and fill','water',1300,2050,'Water shortage from R3 to R6 costs the most yield.','fao33,kirk'],
  ['Harvest window','harv','H','H+21','Seed dries to about 13% after 5 to 10 good drying days past R8.','ndsu']]},
 wwheat:{name:'Winter wheat',base:32,cap:86,em:235,cn:'grain',p:.55,zmax:1.2,jan:true,root:[235,J(1540)],kc:[[0,.4],[J(400),.4],[J(1400),1.15],[J(2300),1.15],[J(2700),.3]],harvest:'Feekes 11.4',hdays:0,
@@ -383,11 +432,14 @@ wwheat:{name:'Winter wheat',base:32,cap:86,em:235,cn:'grain',p:.55,zmax:1.2,jan:
  src:'vt,ksw,mcm',freeze:true,
  act:[['Check emergence and stand','scout',235,775,'Slow emergence past about 230 GDD points to dry soil, crusting or disease.','vt'],
  ['Scout aphids in the fall (barley yellow dwarf)','pest',235,775,'Greenbugs and bird cherry-oat aphids spread barley yellow dwarf in fall; check plants until growth stops.','ksh'],
+ ['Hessian fly: check fall plants','pest',235,775,'Stunted, dark bluish-green tillers point to Hessian fly. Destroy volunteer wheat at least 2 weeks before the crop emerges; October planting lowers fall risk.','okhf','cp,sp,cb,ms,se'],
+ ['Wheat streak mosaic: volunteer and curl mites','pest',235,775,'Volunteer wheat and grassy weeds must be dead at least 2 weeks before planting; yellow-streaked plants next to volunteer point to curl mites. There is no rescue treatment.','sdwsm','np,cp,sp,nw'],
  ['Spring nitrogen topdress','n',J(250),J(810),'Topdress at green-up to GS 30, before jointing.','vt'],
  ['Spring herbicide window','weed',J(200),J(810),'Most broadleaf herbicides must go on before jointing; read your label.','vt'],
  ['Scout stripe and leaf rust','pest',J(810),J(1540),'Stripe rust shows first in cool, wet springs; rust reaching the upper leaves before heading calls for a fungicide.','ksh'],
  ['Foliar fungicide (flag leaf to heading)','pest',J(1200),J(1540),'Protect the flag leaf when rust or leaf spots are present.','paul'],
- ['Head scab fungicide at flowering','pest',J(1650),J(1770),'Best from early flowering to about 6 days after, most needed after warm, wet weather.','paul'],
+ ['Head scab fungicide at flowering','pest',J(1650),J(1770),'Best from early flowering to about 6 days after, most needed after warm, wet weather.','paul','cb,np,cp,ne,se,ms'],
+ ['Wheat stem sawfly: split stems before harvest','pest',J(2300),J(2700),'Split stems from soft dough on; above about 15% infested stems, swath or harvest early once kernels are below 40% moisture. Insecticides do not work.','ndwss','np,CO,NE'],
  ['Critical water period','water',J(1400),J(1650),'Boot through flowering is most sensitive to water shortage.','fao33,kirk'],
  ['Harvest window','harv','H','H+14','Harvest when grain is below about 13.5% moisture.','vt']]},
 swheat:{name:'Spring wheat',base:32,cap:86,em:180,cn:'grain',p:.55,zmax:1.2,root:[180,1400],kc:[[0,.3],[460,.3],[1300,1.15],[1950,1.15],[2300,.3]],harvest:'Feekes 11.4',hdays:0,
@@ -398,8 +450,9 @@ swheat:{name:'Spring wheat',base:32,cap:86,em:180,cn:'grain',p:.55,zmax:1.2,root
  ['Post-emergence herbicide window','weed',460,880,'Most labels run from 3 leaves to before jointing; read your label.','ndsuw'],
  ['Scout cereal aphids','pest',460,1400,'Before heading, treat when about 85% of stems have at least one aphid.','ndsui'],
  ['Foliar fungicide (flag leaf to heading)','pest',1160,1400,'Protect the flag leaf when tan spot, septoria or rust is present.','paul'],
- ['Scout orange wheat blossom midge','pest',1300,1500,'Check heads at dusk from heading to flowering; treat at about 1 midge per 4 to 5 heads.','ndsui'],
- ['Head scab fungicide at flowering','pest',1500,1600,'Best from early flowering to about 6 days after, most needed after warm, wet weather.','paul'],
+ ['Scout orange wheat blossom midge','pest',1300,1500,'Check heads at dusk from heading to flowering; treat at about 1 midge per 4 to 5 heads.','ndsui','np,MN'],
+ ['Head scab fungicide at flowering','pest',1500,1600,'Best from early flowering to about 6 days after, most needed after warm, wet weather.','paul','cb,np,cp,ne,se,ms'],
+ ['Wheat stem sawfly: split stems before harvest','pest',1950,2300,'Split stems from soft dough on; above about 15% infested stems, swath or harvest early once kernels are below 40% moisture. Insecticides do not work.','ndwss','np,MN,CO,NE'],
  ['Critical water period','water',1300,1950,'Boot through soft dough is most sensitive to water shortage.','fao33,kirk'],
  ['Harvest window','harv','H','H+14','Harvest when grain is below about 13.5% moisture.','ndsuw']]}
 ,
@@ -409,6 +462,7 @@ cotton:{name:'Cotton',base:60,cap:130,em:55,cn:'row',p:.65,zmax:1.2,root:[55,825
  src:'okc,mcm',
  act:[['Check emergence and stand','scout',55,300,'Planting to emergence takes about 50 to 60 DD60.','okc'],
  ['Scout thrips','pest',55,400,'Seedlings are most at risk until the 4 to 5 true leaf stage.','okc'],
+ ['Scout cotton fleahopper','pest',505,825,'Check the terminals of 25 plants in several spots weekly through the first 3 weeks of squaring; treat at about 10 to 30 per 100 plants, by area.','tamct','sp,cp'],
  ['Scout plant bugs, square retention','pest',505,1675,'Plant bug scouting can end about 250 DD60 after cutout.','okc'],
  ['Scout bollworm eggs and larvae','pest',825,1775,'Check terminals, squares and bolls; bollworm risk is low from about 350 DD60 after cutout.','okc'],
  ['Scout stink bugs','pest',825,1875,'Stink bug sprays can end about 450 DD60 after cutout.','okc'],
@@ -423,7 +477,7 @@ sorghum:{name:'Grain sorghum',base:50,cap:86,em:126,cn:'row',p:.55,zmax:1.2,root
  ['Keep weeds out early','weed',126,1145,'Weed competition costs most before growing point differentiation (GS 3).','ksor'],
  ['Side-dress nitrogen','n',500,1145,'Get N on before growing point differentiation, when uptake speeds up.','ksor'],
  ['Scout sugarcane aphid','pest',1379,2777,'Check undersides of leaves weekly from flag leaf through hard dough.','bowl'],
- ['Scout sorghum midge at bloom','pest',1800,2050,'Check flowering heads in mid-morning; treat at about 1 midge per head while heads are blooming.','tamui'],
+ ['Scout sorghum midge at bloom','pest',1800,2050,'Check flowering heads in mid-morning; treat at about 1 midge per head while heads are blooming.','tamui','sp,ms,se,cp'],
  ['Scout headworms','pest',1922,2351,'Shake heads from bloom through soft dough; corn earworm and fall armyworm larvae feed on kernels.','ksor'],
  ['Critical water period, boot to soft dough','water',1651,2351,'Water shortage from boot through grain fill costs the most yield.','fao33,kirk,ksor'],
  ['Harvest window','harv','H','H+21','Grain dries down after black layer; harvest near 20% moisture or below.','ksor']]},
@@ -432,7 +486,7 @@ alfalfa:{name:'Alfalfa (hay)',base:41,cap:86,em:0,cn:'legume',p:.55,zmax:1.2,roo
  stages:[['Start','Spring green-up',0],['Cut 1','First cutting',725],['Cut 2','Second cutting','@Cut 1+I'],['Cut 3','Third cutting','@Cut 2+I'],['Cut 4','Fourth cutting','@Cut 3+I']],
  src:'alf,umna',
  act:[['Scout alfalfa weevil','pest',200,725,'Larvae feed on tips before the first cut; treat at about 30 to 40% of tips damaged, or cut early if close to cutting.','umna'],
- ['Scout potato leafhopper after first cut','pest','@Cut 1','@Cut 3','Sweep regrowth weekly; treat at about 0.2 per sweep under 3 in tall, 0.5 at 3 to 6 in, 1 at 6 to 12 in, 2 over 12 in.','umna'],
+ ['Scout potato leafhopper after first cut','pest','@Cut 1','@Cut 3','Sweep regrowth weekly; treat at about 0.2 per sweep under 3 in tall, 0.5 at 3 to 6 in, 1 at 6 to 12 in, 2 over 12 in.','umna','cb,np,cp,sp,ms,se,ne'],
  ['First cutting window','harv',700,750,'Plan the first cut near 700 to 750 GDD (base 41 F) for good forage quality.','alf'],
  ['Second cutting window','harv','@Cut 2-3','@Cut 2+3','Later cuts: check stand maturity (PEAQ or bud stage).','alf'],
  ['Third cutting window','harv','@Cut 3-3','@Cut 3+3','Later cuts: check stand maturity (PEAQ or bud stage).','alf'],
@@ -477,14 +531,14 @@ sbeet:{name:'Sugar beet',base:50,cap:86,em:120,cn:'row',p:.55,zmax:1.0,root:[120
  src:'awdn',
  act:[['Check emergence and stand','scout',120,558,'Count beets per 100 ft of row.','awdn'],
  ['Post-emergence weed control','weed',120,966,'Most beet weed programs run from cotyledon until rows close; read your labels.','msub'],
- ['Scout sugar beet root maggot flies','pest',250,700,'Fly activity peaks in early summer; use sticky stakes and local fly forecasts where root maggot occurs.','sbg'],
+ ['Scout sugar beet root maggot flies','pest',250,700,'Fly activity peaks in early summer; use sticky stakes and local fly forecasts where root maggot occurs.','sbg','np,MN,nw,cp'],
  ['Cercospora leaf spot fungicide program','pest',966,2353,'Start at first spots or when daily infection values say so; rotate fungicide groups.','sbg'],
  ['Critical water period, canopy growth','water',558,1789,'Keep soil water up while the canopy builds.','fao33,kirk'],
  ['Harvest window','harv','H','H+28','Harvest before a hard freeze (about 28 F) damages roots.','awdn']]}
 };
 /* barley: NDSU small-grain values, about 5% shorter than spring wheat */
 CROPS.barley=(()=>{const w=CROPS.swheat,sc=g=>typeof g==='number'?Math.round(g*.95):g;return Object.assign({},w,{name:'Barley (spring)',em:171,root:[171,1330],kc:w.kc.map(k=>[sc(k[0]),k[1]]),stages:w.stages.map(x=>[x[0],x[1],sc(x[2])]),freeze:false,
- act:w.act.filter(a=>!/scab|midge/.test(a[0])).map(a=>[a[0],a[1],sc(a[2]),sc(a[3]),a[4],a[5]]).concat([['Head scab fungicide at full head emergence','pest',1330,1425,'For barley, protect heads as they fully emerge.','paul']])})})();
+ act:w.act.filter(a=>!/scab|midge|sawfly/.test(a[0])).map(a=>[a[0],a[1],sc(a[2]),sc(a[3]),a[4],a[5],a[6]]).concat([['Head scab fungicide at full head emergence','pest',1330,1425,'For barley, protect heads as they fully emerge.','paul','np,cb,ne']])})})();
 
 const KC={scout:'var(--mutbar)',weed:'var(--grn)',n:'var(--soil)',pest:'var(--red)',water:'var(--h2o)',harv:'var(--gold)'};
 
@@ -524,10 +578,10 @@ async function fetchWx(f){const T=realToday(),s=d2n(f.plant),q=`latitude=${f.lat
 const wkey=f=>f.lat.toFixed(3)+','+f.lon.toFixed(3)+','+f.plant;
 
 async function geocode(t){t=t.trim();let m=t.match(/^(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)$/);
- if(m)return{lat:+m[1],lon:+m[2],place:(+m[1]).toFixed(3)+', '+(+m[2]).toFixed(3)};
- m=t.match(/^\d{5}$/);if(m){const j=await getJSON('https://api.zippopotam.us/us/'+t);const p=j.places[0];return{lat:+p.latitude,lon:+p.longitude,place:p['place name']+', '+p['state abbreviation']+' '+t}}
- try{const j=await getJSON('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(t));if(j[0])return{lat:+j[0].lat,lon:+j[0].lon,place:j[0].display_name.split(',').slice(0,3).join(',')}}catch(e){}
- const j=await getJSON('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(t.split(',')[0]));if(j.results&&j.results[0]){const r=j.results[0];return{lat:r.latitude,lon:r.longitude,place:r.name+', '+(r.admin1||r.country||'')}}
+ if(m)return{lat:+m[1],lon:+m[2],place:(+m[1]).toFixed(3)+', '+(+m[2]).toFixed(3),ast:''};
+ m=t.match(/^\d{5}$/);if(m){const j=await getJSON('https://api.zippopotam.us/us/'+t);const p=j.places[0];return{lat:+p.latitude,lon:+p.longitude,place:p['place name']+', '+p['state abbreviation']+' '+t,ast:p['state abbreviation']}}
+ try{const j=await getJSON('https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=1&q='+encodeURIComponent(t));if(j[0]){const a=j[0].address||{},c=String(a['ISO3166-2-lvl4']||'').replace('US-','');return{lat:+j[0].lat,lon:+j[0].lon,place:j[0].display_name.split(',').slice(0,3).join(','),ast:STN[c]?c:''}}}catch(e){}
+ const j=await getJSON('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(t.split(',')[0]));if(j.results&&j.results[0]){const r=j.results[0];return{lat:r.latitude,lon:r.longitude,place:r.name+', '+(r.admin1||r.country||''),ast:Object.keys(STN).find(k=>STN[k]===r.admin1)||''}}
  throw new Error('not found')}
 
 /* ---------- model ---------- */
@@ -561,7 +615,7 @@ function run(f,Wx,T){const C=CROPS[f.crop],S=SOILS[f.soil]||SOILS.loam,s=d2n(f.p
  let Gn=0;for(let n=s;n<=T;n++){const m=N[mdk(n)];Gn+=m?m.g:0}
  let wk=0;for(let n=T;n<T+7;n++){const m=N[mdk(n)];wk+=m?m.g:0}
  const at2=v=>typeof v==='number'?when(v):off(v,stages);
- const acts=C.act.map(a=>{const A=at2(a[2]);let B=at2(a[3]);if(!A)return null;if(!B)B={n:A.n+21,src:'n'};const st=B.n<T?'done':A.n<=T?'now':'next';return{name:a[0],kind:a[1],why:a[4],src:a[5],A,B,st}}) .filter(Boolean).sort((a,b)=>a.A.n-b.A.n);
+ const acts=C.act.map(a=>{const A=at2(a[2]);let B=at2(a[3]);if(!A)return null;if(!B)B={n:A.n+21,src:'n'};const st=B.n<T?'done':A.n<=T?'now':'next';return{name:a[0],kind:a[1],why:a[4],src:a[5],rg:a[6]||'',A,B,st}}) .filter(Boolean).sort((a,b)=>a.A.n-b.A.n);
  /* water balance, FAO-56 single crop coefficient */
  const awc=S[1]-S[2],cn=CN[C.cn][S[3]],Sx=1000/cn-10,full=(+f.init||90)/100,z0=.15,irr={};(f.irr||[]).forEach(e=>{const n=d2n(e.d);irr[n]=(irr[n]||0)+e.a*25.4});
  const kcAt=G=>{const k=C.kc;if(G<=thr(k[0][0]))return k[0][1];for(let i=1;i<k.length;i++){const a=thr(k[i-1][0]),b=thr(k[i][0]);if(G<=b)return k[i-1][1]+(k[i][1]-k[i-1][1])*(G-a)/Math.max(1,b-a)}return k[k.length-1][1]};
@@ -580,7 +634,7 @@ function run(f,Wx,T){const C=CROPS[f.crop],S=SOILS[f.soil]||SOILS.loam,s=d2n(f.p
 const srcWord={o:'',f:'forecast',n:'projected'};
 const dWord=(a,sh)=>(a.src==='n'?'~':'')+(sh?fmt(a.n):fmtY(a.n));
 function msg(t,cls){const m=$('#msg');m.hidden=!t;m.className='msg'+(cls?' '+cls:'');m.textContent=t||''}
-function render(){const f=field();if(!f||!W)return;const T=asOfN;R=run(f,W,T);const{C,S,stages,Gt,Gn,wk,acts,wb,hN,s,fr}=R;
+function render(){const f=field();if(!f||!W)return;const T=asOfN;R=run(f,W,T);R.st=stateOf(f);R.hid=R.acts.filter(x=>x.kind==='pest'&&!inReg(x.rg,R.st));R.hid.forEach(x=>x.away=1);if(!ST.allPests)R.acts=R.acts.filter(x=>!x.away);const{C,S,stages,Gt,Gn,wk,acts,wb,hN,s,fr}=R;
  $('#who').textContent=f.name+' · '+C.name+(f.crop==='corn'?' '+f.mat+' RM':f.crop==='soy'?' MG '+f.mat:C.mat.opts?' · '+((C.mat.opts.find(o=>o[0]===String(f.mat))||[0,''])[1]).toLowerCase():'')+' · '+(f.place||f.loc)+' · planted '+fmtY(s);
  /* stage now */
  let i=0;stages.forEach((x,k)=>{if(Gt>=x.g&&T>=s)i=k});const cur=stages[i],nx=stages[i+1];let code=cur.code,name=cur.name;
@@ -604,7 +658,7 @@ function render(){const f=field();if(!f||!W)return;const T=asOfN;R=run(f,W,T);co
  /* this week */
  const soon=acts.filter(x=>x.st==='now'||(x.st==='next'&&x.A.n<=T+10)).slice(0,4);
  const nextA=acts.find(x=>x.st==='next');
- $('#nowbox').innerHTML=`<h3>${T>=s&&hN&&T>hN+21?'Season wrap-up':(f.demo||T===realToday())?'Jobs now and in the next 10 days':'Jobs around '+fmt(T)+' and the 10 days after'}</h3><ul>${soon.length?soon.map(x=>`<li><b>${esc(x.name)}</b> <span style="white-space:nowrap">${fmt(x.A.n)} to ${fmt(x.B.n)}</span><small>${esc(x.why)}</small></li>`).join(''):`<li>Nothing due right now.${nextA?' Next up: <b>'+esc(nextA.name)+'</b> around '+dWord(nextA.A,1)+'.':''}</li>`}${frz.slice(0,3).map(t=>`<li class="warnline">${esc(t)}</li>`).join('')}</ul>`;
+ $('#nowbox').innerHTML=`<h3>${T>=s&&hN&&T>hN+21?'Season wrap-up':(f.demo||T===realToday())?'Jobs now and in the next 10 days':'Jobs around '+fmt(T)+' and the 10 days after'}</h3><ul>${soon.length?soon.map(x=>`<li><b>${esc(x.name)}</b> <span style="white-space:nowrap">${fmt(x.A.n)} to ${fmt(x.B.n)}</span><small>${esc(x.why)}</small></li>`).join(''):`<li>Nothing due right now.${nextA?' Next up: <b>'+esc(nextA.name)+'</b> around '+dWord(nextA.A,1)+'.':''}</li>`}${frz.slice(0,3).map(t=>`<li class="warnline">${esc(t)}</li>`).join('')}${recNotes(f,s).map(x=>`<li class="warnline">${esc(x.t+(x.k===1&&hN&&x.n>hN?' That is after the projected harvest start ('+fmt(hN)+').':''))}</li>`).join('')}</ul><p class="nowlink"><a href="#records">Log a spray or fertilizer application</a></p>`;
  renderTank();renderGantt();renderWater();renderWx7();renderSide();renderLists();
  {const rt=realToday(),st=f.demo?(T>R.s?'sample weather':''):T===rt?'today':T<rt?'recorded weather':T<=rt+16?'forecast':'projected, normal weather';$('#asofL').innerHTML=esc(fmtY(T))+(st?'<small>'+esc(st)+'</small>':'')}
 }
@@ -626,11 +680,14 @@ function renderGantt(){const{s,hN,stages,acts,T}=R;const last=stages[stages.leng
  const pa=acts.filter(x=>x.kind==='pest'),lanes=[];
  const pb=pa.map((x,k)=>{const a=P(x.A.n),b=Math.max(a+.8,P(x.B.n));let l=lanes.findIndex(e=>e<a-.5);if(l<0){l=lanes.length;lanes.push(b)}else lanes[l]=b;return`<div class="gb ${x.A.src==='n'?'n':''} ${x.st==='done'?'dn':''}" style="--c:${KC.pest};left:${a}%;width:${b-a}%;top:${3+l*17}px" title="${esc((k+1)+'. '+x.name+', '+fmt(x.A.n)+' to '+fmt(x.B.n))}"><b>${k+1}</b></div>`}).join('');
  const nOpen=pa.filter(x=>x.st==='now').length,nNext=pa.filter(x=>x.st==='next').length;
- const prow=pa.length?`<div class="grow pests"><div class="gname">Pests and disease<small>${pa.length} to watch for this crop. Numbers match the notes below.</small></div><div class="track" style="height:${6+lanes.length*17}px">${pb}</div><div class="gdate">${nOpen?nOpen+' open now':nNext?nNext+' still ahead':'all done'}<em>${pa.length} windows</em></div><div class="blurbs">${pa.map((x,k)=>`<div class="blurb st-${x.st}"><b>${k+1}. ${esc(x.name)}</b><span class="when">${x.A.src==='n'?'~':''}${fmt(x.A.n)} to ${fmt(x.B.n)}${stW(x)?', '+stW(x):''}</span>${esc(x.why)} ${cite(x.src)}</div>`).join('')}</div></div>`:'';
+ const prow=pa.length?`<div class="grow pests"><div class="gname">Pests and disease<small>${pa.length} to watch in ${esc(regWords(R.st))}. Numbers match the notes below.</small></div><div class="track" style="height:${6+lanes.length*17}px">${pb}</div><div class="gdate">${nOpen?nOpen+' open now':nNext?nNext+' still ahead':'all done'}<em>${pa.length} windows</em></div><div class="blurbs">${pa.map((x,k)=>`<div class="blurb st-${x.st}${x.away?' away':''}"><b>${k+1}. ${esc(x.name)}</b><span class="when">${x.A.src==='n'?'~':''}${fmt(x.A.n)} to ${fmt(x.B.n)}${stW(x)?', '+stW(x):''}${x.away?' · other regions':''}</span>${esc(x.why)} ${cite(x.src)}</div>`).join('')}</div>${regNote()}</div>`:'';
  const oa=acts.filter(x=>x.kind!=='pest'),at=pa.length?oa.findIndex(x=>x.A.n>pa[0].A.n):-1;
  const rows=oa.map((x,i)=>(i===at?prow:'')+one(x)).join('')+(at<0?prow:'');
  const g=$('#gantt');g.innerHTML=head+rows+today;
  const tl=g.querySelector('.todayline');if(tl){const tr=g.querySelector('.track'),gr=g.getBoundingClientRect(),rr=tr.getBoundingClientRect();tl.style.setProperty('--lc',(rr.left-gr.left)+'px');tl.style.setProperty('--tw',rr.width+'px')}}
+function regNote(){const st=R.st,rk=st&&regOf(st),h=R.hid.length;
+ const b=h?(ST.allPests?` Showing pests from other regions too (dashed notes). <button type="button" class="lnk" data-allp="0">Show only ${esc(rk?RG[rk].name:'my area')}</button>`:` ${h} more for other regions ${h===1?'is':'are'} hidden. <button type="button" class="lnk" data-allp="1">Show them</button>`):'';
+ return`<div class="regnote">${rk?`Pest list for the ${esc(RG[rk].name)}, from ${esc(RG[rk].ext)} guides and their neighbors.`:st?`No regional list for ${esc(STN[st])} yet, so every pest is shown.`:'No state found for this field, so every pest is shown. Pick one with Edit field.'}${b} Wrong state? Change it with Edit field.</div>`}
 function renderSide(){const f=field(),{wb,T,s}=R,now=wb.filter(x=>x.n<=T),w=now[now.length-1];const box=$('#wside');
  if(!w){box.innerHTML='<p>The water balance starts on the planting date.</p>';$('#wSub').textContent='';return}
  const sum=k=>now.reduce((a,x)=>a+x[k],0),l7=now.slice(-7),fut=wb.filter(x=>x.n>T);
@@ -643,7 +700,7 @@ function renderSide(){const f=field(),{wb,T,s}=R,now=wb.filter(x=>x.n<=T),w=now[
  else{const sd=now.slice(-14).filter(x=>x.ks<1).length;bad=w.ks<1||!!hit;rec=w.ks<1?`<h3>Crop is short of water</h3><p>Stressed on ${sd} of the last 14 days. Expected crop water use is ${IN(w.etc)} in a day.</p>`:hit?`<h3>Dry spell ahead</h3><p>Without rain beyond the forecast, the crop reaches the stress line about ${fmt(hit.n)}.</p>`:`<h3>Water is fine</h3><p>No water stress expected through ${fmt(wb[wb.length-1].n)}.</p>`}
  box.innerHTML=`<div class="rec ${bad?'bad':''}">${rec}</div><dl class="dl"><dt>Crop water use today</dt><dd>${IN(w.etc)} in/day</dd><dt>Crop coefficient (Kc)</dt><dd>${w.kc.toFixed(2)}</dd><dt>Rain, last 7 days</dt><dd>${IN(l7.reduce((a,x)=>a+x.p,0))} in</dd><dt>Crop use, last 7 days</dt><dd>${IN(l7.reduce((a,x)=>a+x.eta,0))} in</dd><dt>Season rain</dt><dd>${IN(sum('p'))} in</dd><dt>Season crop use</dt><dd>${IN(sum('eta'))} in</dd><dt>Season irrigation</dt><dd>${IN(sum('I'))} in</dd><dt>Runoff</dt><dd>${IN(sum('Q'))} in</dd><dt>Drained below roots</dt><dd>${IN(sum('dp'))} in</dd></dl>`;
  $('#wSub').textContent=`Root zone of ${R.S[0].toLowerCase()} holding ${((R.S[1]-R.S[2])*12).toFixed(1)} in of usable water per foot. Shaded area after the viewing date uses the 16-day forecast.`}
-function renderWater(){const svg=$('#wsvg'),wb=R.wb;if(!wb.length){svg.innerHTML='';return}
+function renderWater(){const svg=$('#wsvg'),wb=R.wb;if(!wb.length){svg.innerHTML='';return}if(svg.clientWidth<60)return;
  const Wd=svg.clientWidth,H=svg.clientHeight,m={l:44,r:12,t:14,b:104},rain=46,cw=Wd-m.l-m.r,ch=H-m.t-m.b,n0=wb[0].n,n1=Math.max(wb[wb.length-1].n,n0+1);
  const x=n=>m.l+(n-n0)/(n1-n0)*cw,mx=Math.max(...wb.map(o=>o.TAW))/25.4*1.08,y=v=>m.t+ch-(v/25.4)/mx*ch,ry=H-26,rs=v=>Math.min(rain,v/25.4/2*rain);
  const path=(f)=>wb.map((o,i)=>(i?'L':'M')+x(o.n).toFixed(1)+' '+y(f(o)).toFixed(1)).join('');
@@ -661,6 +718,158 @@ function renderLists(){const f=field(),C=CROPS[f.crop];
  $('#calNote').innerHTML=f.cal?`Using your check: ${esc(f.cal.code)} on ${fmtY(d2n(f.cal.date))}. Later stages are ${R.rc>1?'pushed '+Math.round((R.rc-1)*100)+'% later':'pulled '+Math.round((1-R.rc)*100)+'% earlier'} in GDD. <button type="button" class="lnk" id="bClr">Clear</button>`:'No field check entered. Stages use the guide values.';
  if(!$('#iDate').value)$('#iDate').value=n2d(clamp(R.T,R.s,R.T));if(!$('#cDate').value)$('#cDate').value=n2d(R.T)}
 
+/* ---------- region: the state comes from the location and picks the extension region for the pest list ---------- */
+const STN={AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'District of Columbia',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'};
+/* extension regions: states whose land-grant guides share most of the same pests */
+const RG={
+cb:{name:'Corn Belt',st:'IA IL IN OH MO MN WI MI',ext:'Iowa State, Illinois, Purdue, Ohio State, Missouri, Minnesota, Wisconsin and Michigan State'},
+np:{name:'Northern Plains',st:'ND SD MT WY',ext:'NDSU, South Dakota State, Montana State and Wyoming'},
+cp:{name:'Central Plains',st:'NE KS CO',ext:'Nebraska, K-State and Colorado State'},
+sp:{name:'Southern Plains',st:'OK TX NM',ext:'Oklahoma State, Texas A&M and New Mexico State'},
+ms:{name:'Mid-South',st:'AR LA MS TN KY',ext:'Arkansas, LSU, Mississippi State, Tennessee and Kentucky'},
+se:{name:'Southeast',st:'AL GA FL SC NC VA',ext:'Auburn, Georgia, Florida, Clemson, NC State and Virginia Tech'},
+ne:{name:'Northeast',st:'PA NY NJ MD DE WV DC CT RI MA VT NH ME',ext:'Penn State, Cornell, Rutgers, Maryland and UMass'},
+nw:{name:'Pacific Northwest',st:'WA OR ID',ext:'Washington State, Oregon State and Idaho'},
+w:{name:'Far West',st:'CA NV UT AZ',ext:'UC IPM, Utah State, Nevada and Arizona'}};
+const regOf=st=>Object.keys(RG).find(k=>RG[k].st.split(' ').includes(st))||null;
+/* rough state centers, used only when the location is typed as latitude, longitude */
+const STC='AL 32.8 -86.8,AK 64 -150,AZ 34.2 -111.7,AR 34.9 -92.4,CA 37.2 -119.5,CO 39 -105.5,CT 41.6 -72.7,DE 39 -75.5,FL 28.6 -82.4,GA 32.7 -83.4,HI 20.8 -156.3,ID 44.4 -114.6,IL 40 -89.2,IN 39.9 -86.3,IA 42.1 -93.5,KS 38.5 -98.4,KY 37.5 -85.3,LA 31.1 -92,ME 45.4 -69.2,MD 39 -76.8,MA 42.3 -71.8,MI 44.3 -85.4,MN 46.3 -94.3,MS 32.7 -89.7,MO 38.4 -92.5,MT 47 -109.6,NE 41.5 -99.8,NV 39.3 -116.6,NH 43.7 -71.6,NJ 40.2 -74.7,NM 34.4 -106.1,NY 42.9 -75.5,NC 35.6 -79.4,ND 47.5 -100.5,OH 40.3 -82.8,OK 35.6 -97.5,OR 43.9 -120.6,PA 40.9 -77.8,RI 41.7 -71.5,SC 33.9 -80.9,SD 44.4 -100.2,TN 35.9 -86.4,TX 31.5 -99.3,UT 39.3 -111.7,VT 44.1 -72.7,VA 37.5 -78.9,WA 47.4 -120.5,WV 38.6 -80.6,WI 44.6 -89.9,WY 43 -107.5'.split(',').map(x=>{const[s,a,b]=x.split(' ');return[s,+a,+b]});
+function nearSt(lat,lon){if(!(lat>18&&lat<72&&lon>-170&&lon<-64))return null;let best=null,bd=1e9;STC.forEach(([s,a,b])=>{const d=(lat-a)**2+((lon-b)*Math.cos(lat*Math.PI/180))**2;if(d<bd){bd=d;best=s}});return bd<30?best:null}
+/* state of a field or site: the one picked in the form, else read from the place name, else the nearest state center */
+function stateOf(f){if(f.st&&STN[f.st])return f.st;if(f.ast&&STN[f.ast])return f.ast;
+ for(const p of [String(f.place||''),String(f.loc||'')]){const m=p.match(/\b([A-Z]{2})\b(?=\s+\d{5}|\s*$|,)/g);if(m)for(const x of m.reverse())if(STN[x])return x;
+  const low=p.toLowerCase();let hit=null,he=-1;for(const k in STN){const n=STN[k].toLowerCase(),i=low.lastIndexOf(n);if(i<0)continue;const e=i+n.length;if(e>he||e===he&&n.length>STN[hit].length){hit=k;he=e}}if(hit)return hit}
+ return f.lat!=null?nearSt(f.lat,f.lon):null}
+/* rg is a comma list of region keys (lower case) and state codes (upper case); empty means everywhere */
+const inReg=(rg,st)=>!rg||!st||!regOf(st)&&!rg.split(',').includes(st)?true:rg.split(',').some(k=>k===st||k===regOf(st));
+const regWords=st=>st?STN[st]+(regOf(st)?' ('+RG[regOf(st)].name+')':''):'your area';
+const stOptions=()=>'<option value="">Find it from the location</option>'+Object.keys(STN).sort((a,b)=>STN[a]<STN[b]?-1:1).map(k=>`<option value="${k}">${STN[k]}</option>`).join('');
+const AC={word:'field',Word:'Field',list:()=>ST.fields,cur:()=>field(),crop:x=>CROPS[x.crop]?CROPS[x.crop].name:'',cropCol:'Crop',file:'crop-dashboard',phi:true,sqft:false,
+ types:['Seed treatment','Desiccant or harvest aid','Manure','Lime'],
+ units:[['floz/ac','fl oz per acre'],['oz/ac','oz (dry) per acre'],['pt/ac','pt per acre'],['qt/ac','qt per acre'],['gal/ac','gal per acre'],['lb/ac','lb per acre'],['ton/ac','ton per acre'],['lbN/ac','lb N per acre']],
+ prodEg:'Product name as printed on the label',targetEg:'e.g. waterhemp, side-dress N',notesEg:'e.g. carrier gal per acre, nozzles, tank-mix partners'};
+/* ---------- application records: a second page (#records) with a form, a list, CSV export and print ---------- */
+const RT=['Herbicide','Insecticide','Fungicide','Fertilizer'].concat(AC.types,['Other']);
+const RU=AC.units; /* [value, label]: value is 'num/per', per = ac or k (1,000 sq ft) */
+const uNum=u=>String(u||'').split('/')[0],uPer=u=>String(u||'').split('/')[1]||'ac';
+const UW={floz:'fl oz',oz:'oz',pt:'pt',qt:'qt',gal:'gal',lb:'lb',ton:'ton',lbN:'lb N',unit:'units'};
+const fx=v=>{v=+v;return v>=100?Math.round(v).toLocaleString('en-US'):String(+v.toFixed(v>=10?1:2))};
+function recTotal(r){const rate=+r.rate,area=+r.area;if(!(rate>0)||!(area>0))return'';const ac=r.areaU==='sqft'?area/43560:area,k=r.areaU==='sqft'?area/1000:area*43.56;
+ const t=rate*(uPer(r.unit)==='k'?k:ac),n=uNum(r.unit);let s=fx(t)+' '+UW[n];
+ const gal={floz:128,pt:8,qt:4}[n];if(gal&&t>=gal)s+=' ('+fx(t/gal)+' gal)';if(n==='oz'&&t>=16)s+=' ('+fx(t/16)+' lb)';if(n==='lb'&&t>=2000)s+=' ('+fx(t/2000)+' ton)';return s}
+const rateTxt=r=>r.rate?fx(r.rate)+' '+(RU.find(u=>u[0]===r.unit)||[0,r.unit])[1]:'';
+const areaTxt=r=>r.area?fx(r.area)+(r.areaU==='sqft'?' sq ft':' acres'):'';
+/* REI ends: application time (end of day if no time given) plus REI hours. PHI: earliest harvest date */
+const reiEnd=r=>{if(!(+r.rei>0))return null;const t=r.time?r.time.split(':').map(Number):[23,59];const[y,m,d]=r.date.split('-').map(Number);return new Date(y,m-1,d,t[0],t[1]+(+r.rei)*60)};
+const phiEnd=r=>+r.phi>0?d2n(r.date)+(+r.phi):null;
+const fmtDT=d=>MON[d.getMonth()]+' '+d.getDate()+', '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+const apps=()=>ST.apps||(ST.apps=[]);
+let recEdit=null,recDel=null;
+
+function recSkeleton(){const ue=AC.units.map(u=>`<option value="${u[0]}">${esc(u[1])}</option>`).join('');
+ $('#recs').innerHTML=`<div class="wrap">
+ <h2>Application records</h2>
+ <p class="sub">Log each spray, fertilizer or other product you put on a ${AC.word}. Records stay in this browser on this device, so download a CSV copy now and then for your files. The ${AC.word} page shows when people can go back in${AC.phi?' and the earliest harvest date':''}.</p>
+ <form id="af" class="form recform" novalidate>
+  <div><label for="aDate">Date</label><input id="aDate" type="date" required></div>
+  <div><label for="aTime">Time <span class="help">(optional)</span></label><input id="aTime" type="time"></div>
+  <div><label for="aFld">${AC.Word}</label><select id="aFld"></select></div>
+  <div><label for="aType">Type</label><select id="aType">${RT.map(t=>`<option>${t}</option>`).join('')}</select></div>
+  <div class="full"><label for="aProd">Product <span class="help">(brand name on the label)</span></label><input id="aProd" list="aProdL" autocomplete="off" placeholder="${esc(AC.prodEg)}"><datalist id="aProdL"></datalist></div>
+  <div><label for="aEpa">EPA Reg. No. <span class="help">(pesticides, on the label)</span></label><input id="aEpa" placeholder="e.g. 100-1234"></div>
+  <div><label for="aTarget">Target or reason</label><input id="aTarget" placeholder="${esc(AC.targetEg)}"></div>
+  <div><label for="aRate">Rate</label><div class="pair"><input id="aRate" type="number" min="0" step="any" inputmode="decimal" placeholder="0"><select id="aUnit" aria-label="Rate unit">${ue}</select></div></div>
+  <div><label for="aArea">Area treated</label><div class="pair"><input id="aArea" type="number" min="0" step="any" inputmode="decimal" placeholder="0">${AC.sqft?'<select id="aAreaU" aria-label="Area unit"><option value="sqft">sq ft</option><option value="ac">acres</option></select>':'<span class="unit">acres</span>'}</div></div>
+  <div class="full"><span class="help" id="aTot">Total product: fill in rate and area.</span></div>
+  <div><label for="aRei">Restricted-entry interval (REI), hours</label><input id="aRei" type="number" min="0" max="2000" step="1" placeholder="from the label"></div>
+  ${AC.phi?'<div><label for="aPhi">Pre-harvest interval (PHI), days</label><input id="aPhi" type="number" min="0" max="400" step="1" placeholder="from the label"></div>':'<div></div>'}
+  <div><label for="aWho">Applicator</label><input id="aWho" autocomplete="name"></div>
+  <div><label for="aCert">Certification no. <span class="help">(restricted-use products)</span></label><input id="aCert"></div>
+  <div class="full"><label for="aWx">Weather at application <span class="help">(wind, temperature)</span></label><input id="aWx" placeholder="e.g. SW 6 mph, 72 °F, no rain in forecast"></div>
+  <div class="full"><label for="aNotes">Notes</label><input id="aNotes" placeholder="${esc(AC.notesEg)}"></div>
+  <div class="full row"><button type="submit" id="aSave">Save record</button><button type="button" class="sec" id="aClear">Clear form</button><span id="aErr" class="warnline"></span></div>
+ </form>
+ <div class="recbar">
+  <div><label for="rfF">Show</label><select id="rfF"></select></div>
+  <div><label for="rfY">Year</label><select id="rfY"></select></div>
+  <div><label for="rfT">Type</label><select id="rfT"><option value="">All types</option>${RT.map(t=>`<option>${t}</option>`).join('')}</select></div>
+  <button type="button" class="sec" id="rCsv">Download CSV</button><button type="button" class="sec" id="rPrint">Print</button>
+ </div>
+ <p class="help" id="rCount"></p>
+ <div class="cards" id="rList"></div>
+ <div class="ponly" id="rTable"></div>
+ <details><summary>What to record</summary><ul class="refs">
+  <li>For restricted-use pesticides, federal rules ask private applicators to record the brand name, EPA registration number, total amount, location, crop or site, size of the area treated, date, and the applicator's name and certification number within 14 days, and to keep the record for 2 years (USDA AMS Pesticide Recordkeeping Program, 7 CFR Part 110). Many states ask for more, such as time and weather; check with your state department of agriculture.</li>
+  <li>The REI (restricted-entry interval) and PHI (pre-harvest interval) are on the product label. The label is the law; the dates here are only reminders.</li>
+  <li>Total product is rate times area. ${AC.sqft?'Rates per 1,000 sq ft use the area in square feet (1 acre is 43,560 sq ft).':'Liquid totals are also shown in gallons.'}</li>
+ </ul></details>
+ </div>`}
+
+function recFill(r,copy){const L=AC.list();$('#aFld').innerHTML=L.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
+ const g=k=>r&&r[k]!=null?r[k]:'';$('#aDate').value=copy||!r?n2d(realToday()):r.date;$('#aTime').value=copy?'':g('time');
+ $('#aFld').value=r&&L.some(x=>x.id===r.fid)?r.fid:AC.cur().id;$('#aType').value=g('type')||'Herbicide';
+ ['Prod:product','Epa:epa','Target:target','Rate:rate','Area:area','Rei:rei','Phi:phi','Wx:wx','Notes:notes'].forEach(p=>{const[a,b]=p.split(':'),el=$('#a'+a);if(el)el.value=copy&&(b==='wx'||b==='notes')?'':g(b)});
+ $('#aUnit').value=g('unit')||AC.units[0][0];if($('#aAreaU'))$('#aAreaU').value=g('areaU')||'sqft';
+ const P=ST.appr||{};$('#aWho').value=r&&r.who||P.who||'';$('#aCert').value=r&&r.cert||P.cert||'';
+ if(!r||copy)recArea();recTot()}
+function recArea(){const id=$('#aFld').value,last=apps().filter(x=>x.fid===id&&+x.area>0).sort((a,b)=>a.date<b.date?1:-1)[0];if(last&&!$('#aArea').value){$('#aArea').value=last.area;if($('#aAreaU'))$('#aAreaU').value=last.areaU}}
+function recRead(){const v=k=>{const e=$('#a'+k);return e?e.value.trim():''};return{date:v('Date'),time:v('Time'),fid:v('Fld'),type:v('Type'),product:v('Prod'),epa:v('Epa'),target:v('Target'),rate:v('Rate'),unit:$('#aUnit').value,area:v('Area'),areaU:$('#aAreaU')?$('#aAreaU').value:'ac',rei:v('Rei'),phi:v('Phi'),who:v('Who'),cert:v('Cert'),wx:v('Wx'),notes:v('Notes')}}
+function recTot(){const t=recTotal(recRead());$('#aTot').textContent=t?'Total product: '+t+'.':'Total product: fill in rate and area.'}
+function recFilter(){const f=$('#rfF').value,y=$('#rfY').value,t=$('#rfT').value;return apps().filter(r=>(!f||r.fid===f)&&(!y||r.date.slice(0,4)===y)&&(!t||r.type===t)).sort((a,b)=>(b.date+(b.time||''))<(a.date+(a.time||''))?-1:1)}
+const recWho=r=>{const x=AC.list().find(x=>x.id===r.fid);return x?x.name:(r.fname||'Deleted '+AC.word)};
+function renderRecs(){const L=AC.list(),A=apps(),fv=$('#rfF').value,yv=$('#rfY').value;
+ $('#rfF').innerHTML=`<option value="">All ${AC.word}s</option>`+L.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')+[...new Set(A.filter(r=>!L.some(x=>x.id===r.fid)).map(r=>r.fid))].map(id=>`<option value="${esc(id)}">${esc(recWho(A.find(r=>r.fid===id)))}</option>`).join('');$('#rfF').value=fv;
+ const ys=[...new Set(A.map(r=>r.date.slice(0,4)))].sort().reverse();$('#rfY').innerHTML='<option value="">All years</option>'+ys.map(y=>`<option>${y}</option>`).join('');$('#rfY').value=ys.includes(yv)?yv:'';
+ const pr={};A.forEach(r=>{if(r.product)pr[r.product]=r});$('#aProdL').innerHTML=Object.keys(pr).sort().map(p=>`<option value="${esc(p)}"></option>`).join('');
+ const rs=recFilter(),now=new Date(),T=realToday();
+ $('#rCount').textContent=A.length?rs.length+' of '+A.length+' record'+(A.length===1?'':'s')+' shown, newest first.':'';
+ $('#rList').innerHTML=rs.length?rs.map(r=>{const re=reiEnd(r),ph=phiEnd(r),tot=recTotal(r);return`<div class="card${recEdit===r.id?' editing':''}"><div class="ch"><b>${esc(fmtY(d2n(r.date)))}${r.time?' '+esc(r.time):''}</b><span class="tag">${esc(r.type)}</span></div>
+  <div class="cp">${esc(r.product||'(no product name)')}${r.epa?' <span class="help">EPA '+esc(r.epa)+'</span>':''}</div>
+  <div class="help">${esc(recWho(r))}${r.target?' · '+esc(r.target):''}</div>
+  <dl class="dl">${r.rate?`<dt>Rate</dt><dd>${esc(rateTxt(r))}</dd>`:''}${r.area?`<dt>Area</dt><dd>${esc(areaTxt(r))}</dd>`:''}${tot?`<dt>Total</dt><dd>${esc(tot)}</dd>`:''}${re?`<dt>Re-entry after</dt><dd class="${re>now?'warnline':''}">${esc(fmtDT(re))}</dd>`:''}${ph!=null?`<dt>Harvest after</dt><dd class="${ph>T?'warnline':''}">${esc(fmtY(ph))}</dd>`:''}${r.who?`<dt>Applicator</dt><dd>${esc(r.who)}${r.cert?' #'+esc(r.cert):''}</dd>`:''}</dl>
+  ${r.wx?`<div class="help">Weather: ${esc(r.wx)}</div>`:''}${r.notes?`<div class="help">${esc(r.notes)}</div>`:''}
+  <div class="acts"><button type="button" class="lnk" data-ed="${esc(r.id)}">Edit</button><button type="button" class="lnk" data-cp="${esc(r.id)}">Copy to new</button><button type="button" class="lnk del" data-rm="${esc(r.id)}">${recDel===r.id?'Tap again to delete':'Delete'}</button></div></div>`}).join(''):`<p class="help">${A.length?'No records match these filters.':'No applications logged yet. Fill in the form above and tap Save record.'}</p>`;
+ const H=['Date','Time',AC.Word,'Type','Product','EPA Reg. No.','Target','Rate','Area','Total','REI h','PHI d','Applicator','Cert. no.','Weather','Notes'];
+ $('#rTable').innerHTML=`<h3>Application records${$('#rfF').value?': '+esc(recWho({fid:$('#rfF').value})):''}${$('#rfY').value?', '+esc($('#rfY').value):''}</h3><table><thead><tr>${H.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rs.map(r=>`<tr>${[fmtY(d2n(r.date)),r.time,recWho(r),r.type,r.product,r.epa,r.target,rateTxt(r),areaTxt(r),recTotal(r),r.rei,r.phi,r.who,r.cert,r.wx,r.notes].map(v=>`<td>${esc(v||'')}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
+
+function recCSV(){const cell=v=>{v=v==null?'':String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return/[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const rows=[['Date','Time',AC.Word,'Location','State',AC.cropCol,'Type','Product','EPA Reg No','Target or reason','Rate','Rate unit','Area','Area unit','Total product','REI hours','Re-entry after','PHI days','Harvest after','Applicator','Certification no','Weather','Notes']];
+ recFilter().slice().reverse().forEach(r=>{const x=AC.list().find(x=>x.id===r.fid)||{},re=reiEnd(r),ph=phiEnd(r);
+  rows.push([r.date,r.time,recWho(r),x.place||x.loc||r.floc||'',x.id?stateOf(x)||'':r.fst||'',x.id?AC.crop(x):r.fcrop||'',r.type,r.product,r.epa,r.target,r.rate,(RU.find(u=>u[0]===r.unit)||[0,r.unit])[1],r.area,r.areaU==='sqft'?'sq ft':'acres',recTotal(r),r.rei,re?re.toLocaleString('en-US'):'',AC.phi?r.phi:'',ph!=null?n2d(ph):'',r.who,r.cert,r.wx,r.notes])});
+ const b=new Blob(['﻿'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(b);a.download=AC.file+'-applications-'+n2d(realToday())+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+
+function recInit(){recSkeleton();recFill(null);
+ ['aRate','aArea','aUnit','aAreaU'].forEach(k=>{const e=$('#'+k);if(e){e.addEventListener('input',recTot);e.addEventListener('change',recTot)}});
+ $('#aFld').onchange=()=>{if(!recEdit){$('#aArea').value='';recArea();recTot()}};
+ $('#aProd').addEventListener('change',()=>{const p=$('#aProd').value.trim(),r=apps().filter(x=>x.product===p).sort((a,b)=>a.date<b.date?1:-1)[0];if(!r)return;
+  $('#aType').value=r.type;['Epa:epa','Rate:rate','Rei:rei','Phi:phi','Target:target'].forEach(q=>{const[a,b]=q.split(':'),e=$('#a'+a);if(e&&!e.value)e.value=r[b]||''});$('#aUnit').value=r.unit;recTot()});
+ $('#af').onsubmit=e=>{e.preventDefault();const v=recRead(),err=$('#aErr');
+  if(!v.date){err.textContent='Please enter the date.';return}if(!v.product){err.textContent='Please enter the product name.';$('#aProd').focus();return}
+  for(const[k,max]of[['rate',1e5],['area',AC.sqft?1e8:1e5],['rei',2000],['phi',400]])if(v[k]!==''&&!(+v[k]>=0&&+v[k]<=max)){err.textContent='Check the '+({rate:'rate',area:'area',rei:'REI',phi:'PHI'})[k]+': it should be a number from 0 to '+max.toLocaleString('en-US')+'.';return}
+  const x=AC.list().find(x=>x.id===v.fid)||{};Object.assign(v,{fname:x.name||'',floc:x.place||x.loc||'',fst:x.id?stateOf(x)||'':'',fcrop:x.id?AC.crop(x):''});
+  if(recEdit){const r=apps().find(r=>r.id===recEdit);if(r)Object.assign(r,v)}else apps().push(Object.assign({id:'a'+Date.now().toString(36)},v));
+  ST.appr={who:v.who,cert:v.cert};save();err.textContent='';const was=recEdit;recEdit=null;$('#aSave').textContent='Save record';
+  const keep={fid:v.fid,area:v.area,areaU:v.areaU};recFill(null);$('#aFld').value=keep.fid;$('#aArea').value=keep.area;if($('#aAreaU'))$('#aAreaU').value=keep.areaU;recTot();
+  renderRecs();msg((was?'Record updated: ':'Saved: ')+v.product+' on '+(x.name||'')+', '+fmtY(d2n(v.date))+'.');setTimeout(()=>{if($('#msg').textContent.startsWith(was?'Record updated':'Saved'))msg('')},4000)};
+ $('#aClear').onclick=()=>{recEdit=null;$('#aSave').textContent='Save record';$('#aErr').textContent='';recFill(null);renderRecs()};
+ $('#rList').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ed){const r=apps().find(r=>r.id===b.dataset.ed);if(!r)return;recEdit=r.id;recDel=null;recFill(r);$('#aSave').textContent='Update record';renderRecs();$('#af').scrollIntoView({behavior:'smooth'})}
+  else if(b.dataset.cp){const r=apps().find(r=>r.id===b.dataset.cp);if(!r)return;recEdit=null;recDel=null;recFill(r,true);$('#aSave').textContent='Save record';renderRecs();$('#af').scrollIntoView({behavior:'smooth'});$('#aDate').focus({preventScroll:true})}
+  else if(b.dataset.rm){if(recDel!==b.dataset.rm){recDel=b.dataset.rm;renderRecs();return}ST.apps=apps().filter(r=>r.id!==recDel);if(recEdit===recDel){recEdit=null;recFill(null)}recDel=null;save();renderRecs()}};
+ ['rfF','rfY','rfT'].forEach(k=>$('#'+k).onchange=()=>{recDel=null;renderRecs()});
+ $('#rCsv').onclick=recCSV;$('#rPrint').onclick=()=>window.print();
+ window.addEventListener('hashchange',route);route()}
+/* two pages: the dashboard and #records */
+function route(){const rec=location.hash==='#records';document.body.classList.toggle('onrec',rec);$('#recs').hidden=!rec;$('main').hidden=rec;$('.asofbar').hidden=rec;if(rec)$('#setup').hidden=true;
+ $('#tDash').setAttribute('aria-current',rec?'false':'page');$('#tRec').setAttribute('aria-current',rec?'page':'false');
+ if(rec){if(!recEdit)recFill(null);renderRecs();window.scrollTo(0,0)}else if(R){render()}}
+/* notes for the dashboard: re-entry still closed, and (crops) the earliest harvest after a PHI */
+function recNotes(f,from){const now=new Date(),T=realToday(),out=[];
+ apps().filter(r=>r.fid===f.id).forEach(r=>{const re=reiEnd(r);if(re&&re>now&&d2n(r.date)<=T)out.push({k:0,t:`Keep people out until ${fmtDT(re)}: ${r.product} (REI ${r.rei} h).`});
+  const ph=phiEnd(r);if(AC.phi&&ph!=null&&ph>T&&d2n(r.date)>=from)out.push({k:1,n:ph,t:`Earliest harvest ${fmtY(ph)} after ${r.product} (PHI ${r.phi} days).`})});
+ const ph=out.filter(x=>x.k===1).sort((a,b)=>b.n-a.n);return out.filter(x=>x.k===0).concat(ph.slice(0,1))}
+
 /* ---------- loading ---------- */
 const NOFETCH='Could not reach the weather service, so this shows an estimate from typical weather. Check the internet connection and open the field again. (Inside the Claude preview, outside lookups are blocked; open the hosted app instead.)';
 async function load(){const f=field();$('#fsel').innerHTML=ST.fields.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');$('#fsel').value=f.id;
@@ -676,16 +885,16 @@ function matInput(crop,val){const m=CROPS[crop].mat;document.querySelector('labe
 $('#fCrop').onchange=e=>{const c=e.target.value;matInput(c);if(!editing){const t=new Date(),y=t.getFullYear(),m=t.getMonth();$('#fPlant').value=c==='wwheat'?(m>6?y:y-1)+'-10-01':(m>7?y+1:y)+'-05-01'}};
 function openSetup(f){editing=f?f.id:null;$('#setup').hidden=false;$('#setupH').textContent=f?'Edit '+f.name:'New field';$('#fErr').textContent='';$('#bDel').hidden=!f;$('#bDel').textContent='Delete field';
  const y=new Date().getFullYear(),def={name:'',crop:'corn',plant:(new Date().getMonth()>7?y+1:y)+'-05-01',loc:'',soil:'siloam',init:'100',irrig:false};const v=f||def;
- $('#fName').value=v.name;$('#fCrop').value=v.crop;matInput(v.crop,f?f.mat:undefined);$('#fPlant').value=v.plant;$('#fLoc').value=v.loc;$('#fSoil').value=v.soil;$('#fInit').value=String(v.init);$('#fIrr').checked=!!v.irrig;
+ $('#fName').value=v.name;$('#fCrop').value=v.crop;$('#fSt').value=f&&f.st||'';matInput(v.crop,f?f.mat:undefined);$('#fPlant').value=v.plant;$('#fLoc').value=v.loc;$('#fSoil').value=v.soil;$('#fInit').value=String(v.init);$('#fIrr').checked=!!v.irrig;
  $('#setup').scrollIntoView({behavior:'smooth'});$('#fName').focus({preventScroll:true})}
 $('#bNew').onclick=()=>openSetup(null);$('#bEdit').onclick=()=>openSetup(field());$('#bCancel').onclick=()=>{$('#setup').hidden=true};
 $('#bDel').onclick=e=>{if(e.target.textContent!=='Tap again to delete'){e.target.textContent='Tap again to delete';return}ST.fields=ST.fields.filter(x=>x.id!==editing);LS.del('cwfb-wx-'+editing);if(!ST.fields.length)ST.fields=DEMO.slice();ST.active=ST.fields[0].id;save();$('#setup').hidden=true;asOfN=null;$('#iDate').value='';$('#cDate').value='';load()};
 $('#ff').onsubmit=async e=>{e.preventDefault();const err=$('#fErr');const name=$('#fName').value.trim(),loc=$('#fLoc').value.trim(),plant=$('#fPlant').value;
  if(!name||!loc||!plant){err.textContent='Please fill in the name, location and planting date.';return}
- const old=ST.fields.find(x=>x.id===editing);let g=old&&old.loc===loc?{lat:old.lat,lon:old.lon,place:old.place}:null;
+ const old=ST.fields.find(x=>x.id===editing);let g=old&&old.loc===loc?{lat:old.lat,lon:old.lon,place:old.place,ast:old.ast}:null;
  if(!g){err.textContent='Looking up location…';try{g=await geocode(loc)}catch(x){err.textContent='Could not find that location. Try a 5-digit ZIP, or type latitude, longitude such as 42.03, -93.62. (Inside the Claude preview, lookups are blocked; only latitude, longitude works there.)';return}}
  const mi=$('#fMat'),mm=CROPS[$('#fCrop').value].mat;let mat=mi.value;if(!mm.opts){mat=mi.value===''||!isFinite(+mat)?mm.def:+mat;mat=clamp(mat,mm.min,mm.max);mi.value=mat}
- const nf=Object.assign(old||{id:'f'+Date.now().toString(36),irr:[],cal:null},{name,crop:$('#fCrop').value,mat,plant,loc,soil:$('#fSoil').value,init:+$('#fInit').value,irrig:$('#fIrr').checked,demo:false},g);
+ const nf=Object.assign(old||{id:'f'+Date.now().toString(36),irr:[],cal:null},{name,crop:$('#fCrop').value,mat,plant,loc,soil:$('#fSoil').value,init:+$('#fInit').value,irrig:$('#fIrr').checked,demo:false,st:$('#fSt').value},g);
  if(old&&old.crop!==nf.crop)nf.cal=null;if(!old)ST.fields.push(nf);ST.active=nf.id;save();err.textContent='';$('#setup').hidden=true;asOfN=null;$('#iDate').value='';$('#cDate').value='';load()};
 
 /* ---------- other controls ---------- */
@@ -704,7 +913,9 @@ $('#bAddI').onclick=()=>{const f=field(),d=$('#iDate').value,a=+$('#iAmt').value
 $('#iList').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;const[d,a]=b.dataset.rm.split('|'),f=field(),i=f.irr.findIndex(x=>x.d===d&&String(x.a)===a);if(i>=0)f.irr.splice(i,1);save();render()};
 $('#bCal').onclick=()=>{const f=field(),d=$('#cDate').value;if(!d)return;f.cal={code:$('#cStage').value,date:d};save();render()};
 $('#calNote').onclick=e=>{if(e.target.id==='bClr'){field().cal=null;save();render()}};
+$('#fSt').innerHTML=stOptions();recInit();
 $('#refs').innerHTML=SK.map(k=>`<li>${esc(SRC[k])}</li>`).join('');
+$('#gantt').addEventListener('click',e=>{const b=e.target.closest('[data-allp]');if(!b)return;ST.allPests=b.dataset.allp==='1';save();render()});
 const ro=new ResizeObserver(()=>{if(R){renderWater();renderGantt()}});ro.observe($('#wfig'));
 load();
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
