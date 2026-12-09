@@ -16,6 +16,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+.texrow{display:flex;flex-wrap:wrap;gap:8px 14px}.texrow label{flex:1 1 8em}.texrow input{width:100%}
+
 /* VOICE everyday work tool for a farmer: plain words, sure numbers, nothing to decode
    IDEA a seed-company field record book: one page per field, stage, water and the jobs coming up
    PICTURE the season ribbon (planting to harvest, stages, today's mark, job windows) and a soil-water tank
@@ -202,7 +204,8 @@ body.onrec #fsel,body.onrec #ysel,body.onrec #bEdit,body.onrec #bNew{display:non
     <div><label for="fPlant">Planting date</label><input id="fPlant" type="date" required></div>
     <div class="full"><label for="fLoc">Location <span class="help">ZIP code, address or town, or latitude, longitude</span></label><input id="fLoc" required placeholder="50010   or   1200 Main St, Ames IA   or   42.03, -93.62"></div>
     <div><label for="fSt">State <span class="help">(picks the pest list)</span></label><select id="fSt"></select></div>
-    <div><label for="fSoil">Soil texture <span class="help">(top 3 ft)</span></label><select id="fSoil"></select><span class="help">Not sure? Look it up on <a href="https://websoilsurvey.nrcs.usda.gov/" target="_blank" rel="noopener">Web Soil Survey</a>.</span></div>
+    <div><label for="fSoil">Soil texture <span class="help">(top 3 ft)</span></label><select id="fSoil"></select><span class="help">Not sure? <button type="button" class="lnk" id="bWss">Look up this field on Web Soil Survey</button></span></div>
+    <div class="full" id="texBox" hidden><div class="texrow"><label>Sand % <input id="tSa" type="number" min="0" max="100" step="1" inputmode="decimal"></label><label>Clay % <input id="tCl" type="number" min="0" max="100" step="1" inputmode="decimal"></label><label>Organic matter % <input id="tOm" type="number" min="0" max="8" step="0.1" value="2.5" inputmode="decimal"></label></div><p class="help" id="tOut"></p></div>
     <div><label for="fInit">Soil moisture at planting</label><select id="fInit"><option value="100">Full (field capacity)</option><option value="85">Mostly full</option><option value="65">About two-thirds</option><option value="50">About half</option><option value="30">Dry</option></select></div>
     <div class="full chk"><input id="fIrr" type="checkbox"><label for="fIrr">This field is irrigated (show irrigation timing and amounts)</label></div>
     <div class="full row"><button type="submit">Save field</button><button type="button" class="sec" id="bCancel">Cancel</button><button type="button" class="danger" id="bDel">Delete field</button><span id="fErr" class="warnline"></span></div>
@@ -374,13 +377,19 @@ okhf:'Royer, T.A., Edwards, J., Giles, K.L. Hessian Fly Management in Oklahoma W
 sdwsm:'Varenhorst, A., Strunk, C., Byamukama, E. (2022). Pre-plant wheat streak mosaic disease management strategies. South Dakota State University Extension (volunteer and grassy weeds dead at least 2 weeks before planting).',
 ndwss:'Knodel, J., Shanower, T., Beauzay, P. (2025). Wheat Stem Sawfly in North Dakota: Integrated Pest Management. NDSU Extension E1479 (split stems before harvest; swath above 15% infested once kernels are below 40% moisture).',
 tamct:'Texas A&M AgriLife Extension Entomology. Managing Cotton Insects in Texas: early-season pests (cotton fleahopper 10 to 30 per 100 plants during the first 3 weeks of squaring).',
-amsrk:'USDA Agricultural Marketing Service. Pesticide Recordkeeping Program, 7 CFR Part 110 (restricted-use pesticide records for private applicators: within 14 days, kept 2 years).'
+amsrk:'USDA Agricultural Marketing Service. Pesticide Recordkeeping Program, 7 CFR Part 110 (restricted-use pesticide records for private applicators: within 14 days, kept 2 years).',
+ssurgo:'USDA NRCS Soil Survey Staff. Soil Survey Geographic Database (SSURGO), via Soil Data Access (web service). Used by the Web Soil Survey lookup in the field form.'
 };
 const SK=Object.keys(SRC);
 const cite=k=>k.split(',').map(x=>'['+(SK.indexOf(x)+1)+']').join('');
 
 /* soils: name, field capacity, wilting point (m3/m3), hydrologic group. Saxton and Rawls 2006 Table 3 (2.5% organic matter), the same table as Irrigation Dashboard; v0.3.1 and earlier used FAO-56 Table 19 midpoints. Hydrologic group by texture from TR-55 Appendix A */
 const SOILS={sand:['Sand',.10,.05,'A'],lsand:['Loamy sand',.12,.05,'A'],sloam:['Sandy loam',.18,.08,'A'],loam:['Loam',.28,.14,'B'],siloam:['Silt loam',.31,.11,'B'],silt:['Silt',.30,.06,'B'],scl:['Sandy clay loam',.27,.17,'C'],cloam:['Clay loam',.36,.22,'D'],sicl:['Silty clay loam',.38,.22,'D'],sc:['Sandy clay',.36,.25,'D'],sic:['Silty clay',.41,.27,'D'],clay:['Clay',.42,.30,'D']};
+/* own texture (v-soil): sand, clay and organic matter % -> field capacity and wilting point by the Saxton and Rawls (2006) equations (Table 1, eq. 1 and 2), the same study as the table above; texture class by the USDA soil texture triangle, which also gives the hydrologic group and intake class */
+function texClass(sa,cl){const si=100-sa-cl;if(si+1.5*cl<15)return'sand';if(si+2*cl<30)return'lsand';if(cl>=40)return si>=40?'sic':sa>45?'sc':'clay';if(cl>=35&&sa>45)return'sc';if(cl>=27)return sa<=20?'sicl':sa<=45?'cloam':'scl';if(cl>=20&&sa>45&&si<28)return'scl';if(si>=80&&cl<12)return'silt';if(si>=50)return'siloam';if(cl>=7&&si>=28&&sa<=52)return'loam';return'sloam'}
+function srWater(sa,cl,om){const S=sa/100,C=cl/100,O=clamp(om,0,8),t15=-.024*S+.487*C+.006*O+.005*S*O-.013*C*O+.068*S*C+.031,t33=-.251*S+.195*C+.011*O+.006*S*O-.027*C*O+.452*S*C+.299;return[t33+1.283*t33*t33-.374*t33-.015,t15+.14*t15-.02]}
+const texOK=t=>!!t&&isFinite(t.sa)&&isFinite(t.cl)&&t.sa>=0&&t.cl>=0&&t.sa+t.cl<=100;
+function soilOf(x){const t=x&&x.tex;if(x&&x.soil==='own'&&texOK(t)){const b=SOILS[texClass(+t.sa,+t.cl)],w=srWater(+t.sa,+t.cl,t.om>=0&&t.om!==''&&t.om!=null?+t.om:2.5),r=b.slice();r[0]=b[0]+' (your numbers: '+Math.round(t.sa)+'% sand, '+Math.round(t.cl)+'% clay)';r[1]=w[0];r[2]=Math.min(w[1],w[0]-.01);if(/^[ABCD]$/.test(t.hg||''))r[3]=t.hg;return r}return SOILS[x&&x.soil]||SOILS.loam}
 const CN={row:{A:67,B:78,C:85,D:89},grain:{A:63,B:75,C:83,D:87},legume:{A:58,B:72,C:81,D:85}};
 
 /* act: [name, kind, from GDD, to GDD, why, sources]; GDD are reference values, scaled per field. 'H' = harvest */
@@ -593,7 +602,7 @@ function frost0(clim){const fall={},spr={};for(let i=0;i<clim.tn.length;i++){con
  const med=o=>{const v=Object.values(o).sort((a,b)=>a-b);return v.length?v[Math.floor(v.length/2)]:null};return{fall:med(fall),spring:med(spr)}}
 function matF(f,C){if(f.crop==='corn'){const y=f.plant.slice(0,4),late=clamp(d2n(f.plant)-d2n(y+'-05-01'),0,45);return(2650+25*((+f.mat||108)-108)-6.8*late)/2650}
  if(f.crop==='soy')return 1+.07*((+f.mat||2.5)-2.5);if(f.crop==='potato')return{early:.917,medium:1,late:1.083}[f.mat]||1;if(f.crop==='sorghum')return{early:.9,medium:1,late:1.12}[f.mat]||1;return{early:.94,medium:1,late:1.06}[f.mat]||1}
-function run(f,Wx,T){const C=CROPS[f.crop],S=SOILS[f.soil]||SOILS.loam,s=d2n(f.plant),N=normals(Wx.clim,C),fr=frost(Wx.clim),F=matF(f,C),rT=realToday();
+function run(f,Wx,T){const C=CROPS[f.crop],S=soilOf(f),s=d2n(f.plant),N=normals(Wx.clim,C),fr=frost(Wx.clim),F=matF(f,C),rT=realToday();
  const lastData=Wx.demo?T+16:Infinity;
  const rows=[];let G=0;
  for(let i=0;i<430;i++){const n=s+i,w=Wx.days[n];let g,src,r;
@@ -880,21 +889,42 @@ async function load(){const f=field();$('#fsel').innerHTML=ST.fields.map(x=>`<op
  $('#bToday').textContent=f.demo?'Reset':'Today';const sl=$('#asof');sl.max=end-s;sl.value=asOfN-s;sl.style.setProperty('--p',((asOfN-s)/Math.max(1,end-s)*100)+'%');render()}
 
 /* ---------- setup form ---------- */
-$('#fSoil').innerHTML=Object.entries(SOILS).map(([k,v])=>`<option value="${k}">${v[0]} (${((v[1]-v[2])*12).toFixed(1)} in water per ft)</option>`).join('');
+/* own soil numbers in the form */
+function texRead(){if($('#fSoil').value!=='own')return null;const a=$('#tSa').value,c=$('#tCl').value,o=$('#tOm').value;const t={sa:+a,cl:+c,om:o===''?2.5:clamp(+o,0,8)};if(a===''||c===''||!texOK(t))return{bad:1};const d=$('#texBox').dataset;if(d.hg)t.hg=d.hg;if(d.src)t.src=d.src;if(d.note)t.note=d.note;return t}
+function texUpd(){const box=$('#texBox');box.hidden=$('#fSoil').value!=='own';if(box.hidden)return;const t=texRead();let s;if(!t||t.bad)s='Enter sand and clay as % of the soil (from a lab test or Web Soil Survey). They can add up to 100% at most; silt is the rest.';else{const r=soilOf({soil:'own',tex:t});s=`Silt ${Math.round(100-t.sa-t.cl)}%, so the texture class is ${SOILS[texClass(t.sa,t.cl)][0].toLowerCase()}. With ${t.om}% organic matter it holds about ${((r[1]-r[2])*12).toFixed(2)} in of usable water per foot (field capacity ${Math.round(r[1]*100)}%, wilting point ${Math.round(r[2]*100)}%, Saxton and Rawls equations).`}$('#tOut').textContent=s+(box.dataset.note?' '+box.dataset.note:'')}
+function texFill(t){const d=$('#texBox').dataset;delete d.hg;delete d.src;delete d.note;$('#tSa').value=t&&texOK(t)?t.sa:'';$('#tCl').value=t&&texOK(t)?t.cl:'';$('#tOm').value=t&&t.om!=null?t.om:2.5;if(t&&t.hg)d.hg=t.hg;if(t&&t.src)d.src=t.src;if(t&&t.note)d.note=t.note;texUpd()}
+$('#fSoil').addEventListener('change',texUpd);['tSa','tCl'].forEach(id=>$('#'+id).addEventListener('input',()=>{const d=$('#texBox').dataset;delete d.hg;delete d.src;delete d.note;texUpd()}));$('#tOm').addEventListener('input',texUpd);
+
+/* Web Soil Survey lookup: USDA NRCS Soil Data Access (SSURGO), main soil of the map unit at the field, sand, clay and organic matter averaged over the top 3 ft (91 cm) */
+async function sda(sql){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),25000);try{const r=await fetch('https://sdmdataaccess.sc.egov.usda.gov/Tabular/post.rest',{method:'POST',body:new URLSearchParams({query:sql,format:'JSON+COLUMNNAME'}),signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json(),T=(j&&j.Table)||[];if(!T.length)return[];const rows=T.slice(1).filter(x=>!(typeof x[0]==='string'&&/ColumnOrdinal=/.test(x[0])));return rows.map(x=>Object.fromEntries(T[0].map((h,i)=>[h,x[i]])))}finally{clearTimeout(tm)}}
+async function wssLookup(lat,lon){const pt='point('+(+lon).toFixed(5)+' '+(+lat).toFixed(5)+')';
+ const c=(await sda(`SELECT TOP 1 mu.muname, c.compname, c.comppct_r, c.hydgrp, c.cokey FROM SDA_Get_Mukey_from_intersection_with_WktWgs84('${pt}') k INNER JOIN mapunit mu ON mu.mukey=k.mukey INNER JOIN component c ON c.mukey=mu.mukey WHERE c.majcompflag='Yes' ORDER BY c.comppct_r DESC`))[0];
+ if(!c||!/^\d+$/.test(String(c.cokey)))throw new Error('none');
+ const hz=await sda(`SELECT hzdept_r, hzdepb_r, sandtotal_r, claytotal_r, om_r FROM chorizon WHERE cokey=${c.cokey} ORDER BY hzdept_r`);
+ const v=x=>x==null||x===''?null:+x;let w=0,sa=0,cl=0,om=0;
+ hz.forEach(h=>{const a=v(h.hzdept_r),b=Math.min(v(h.hzdepb_r)??0,91),s=v(h.sandtotal_r),k=v(h.claytotal_r);if(a==null||!(b>a)||s==null||k==null)return;const d=b-a;w+=d;sa+=d*s;cl+=d*k;om+=d*(v(h.om_r)||0)});
+ if(!w)throw new Error('none');
+ return{sa:Math.round(sa/w),cl:Math.round(cl/w),om:+(om/w).toFixed(1),hg:String(c.hydgrp||'').charAt(0),note:`From Web Soil Survey: ${c.muname}; main soil ${c.compname} (${c.comppct_r}% of the map unit), averaged over the top ${(w/30.48).toFixed(1)} ft${c.hydgrp?', hydrologic group '+c.hydgrp:''}.`}}
+$('#bWss').onclick=async()=>{const o=$('#tOut'),loc=$('#fLoc').value.trim();$('#fSoil').value='own';$('#texBox').hidden=false;if(!loc){o.textContent='Type the field location above first.';return}o.textContent='Looking up the soil map for this location…';$('#bWss').disabled=true;
+ try{const g=await geocode(loc),r=await wssLookup(g.lat,g.lon);texFill({sa:r.sa,cl:r.cl,om:r.om,hg:r.hg,src:'wss',note:r.note})}
+ catch(e){o.textContent=e.message==='none'?'No soil map data at that spot (Web Soil Survey covers the U.S. only). Enter sand and clay yourself, or pick a texture from the list.':'Could not reach Web Soil Survey. Check the internet connection, or enter sand and clay yourself.'}
+ finally{$('#bWss').disabled=false}};
+$('#fSoil').innerHTML=Object.entries(SOILS).map(([k,v])=>`<option value="${k}">${v[0]} (${((v[1]-v[2])*12).toFixed(1)} in water per ft)</option>`).join('')+'<option value="own">My own numbers (sand and clay %)</option>';
 function matInput(crop,val){const m=CROPS[crop].mat;document.querySelector('label[for=fPlant]').textContent=CROPS[crop].plantLabel||'Planting date';$('#matBox').innerHTML=`<label for="fMat">${m.label}</label>`+(m.opts?`<select id="fMat">${m.opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select>`:`<input id="fMat" type="number" min="${m.min}" max="${m.max}" step="${m.step}">`);$('#fMat').value=val??m.def}
 $('#fCrop').onchange=e=>{const c=e.target.value;matInput(c);if(!editing){const t=new Date(),y=t.getFullYear(),m=t.getMonth();$('#fPlant').value=c==='wwheat'?(m>6?y:y-1)+'-10-01':(m>7?y+1:y)+'-05-01'}};
 function openSetup(f){editing=f?f.id:null;$('#setup').hidden=false;$('#setupH').textContent=f?'Edit '+f.name:'New field';$('#fErr').textContent='';$('#bDel').hidden=!f;$('#bDel').textContent='Delete field';
  const y=new Date().getFullYear(),def={name:'',crop:'corn',plant:(new Date().getMonth()>7?y+1:y)+'-05-01',loc:'',soil:'siloam',init:'100',irrig:false};const v=f||def;
- $('#fName').value=v.name;$('#fCrop').value=v.crop;$('#fSt').value=f&&f.st||'';matInput(v.crop,f?f.mat:undefined);$('#fPlant').value=v.plant;$('#fLoc').value=v.loc;$('#fSoil').value=v.soil;$('#fInit').value=String(v.init);$('#fIrr').checked=!!v.irrig;
+ $('#fName').value=v.name;$('#fCrop').value=v.crop;$('#fSt').value=f&&f.st||'';matInput(v.crop,f?f.mat:undefined);$('#fPlant').value=v.plant;$('#fLoc').value=v.loc;$('#fSoil').value=v.soil;texFill(v.tex);$('#fInit').value=String(v.init);$('#fIrr').checked=!!v.irrig;
  $('#setup').scrollIntoView({behavior:'smooth'});$('#fName').focus({preventScroll:true})}
 $('#bNew').onclick=()=>openSetup(null);$('#bEdit').onclick=()=>openSetup(field());$('#bCancel').onclick=()=>{$('#setup').hidden=true};
 $('#bDel').onclick=e=>{if(e.target.textContent!=='Tap again to delete'){e.target.textContent='Tap again to delete';return}ST.fields=ST.fields.filter(x=>x.id!==editing);LS.del('cwfb-wx-'+editing);if(!ST.fields.length)ST.fields=DEMO.slice();ST.active=ST.fields[0].id;save();$('#setup').hidden=true;asOfN=null;$('#iDate').value='';$('#cDate').value='';load()};
 $('#ff').onsubmit=async e=>{e.preventDefault();const err=$('#fErr');const name=$('#fName').value.trim(),loc=$('#fLoc').value.trim(),plant=$('#fPlant').value;
  if(!name||!loc||!plant){err.textContent='Please fill in the name, location and planting date.';return}
+ const tex=texRead();if(tex&&tex.bad){err.textContent='Enter sand and clay % for your soil, or pick a texture from the list.';return}
  const old=ST.fields.find(x=>x.id===editing);let g=old&&old.loc===loc?{lat:old.lat,lon:old.lon,place:old.place,ast:old.ast}:null;
  if(!g){err.textContent='Looking up location…';try{g=await geocode(loc)}catch(x){err.textContent='Could not find that location. Try a 5-digit ZIP, or type latitude, longitude such as 42.03, -93.62. (Inside the Claude preview, lookups are blocked; only latitude, longitude works there.)';return}}
  const mi=$('#fMat'),mm=CROPS[$('#fCrop').value].mat;let mat=mi.value;if(!mm.opts){mat=mi.value===''||!isFinite(+mat)?mm.def:+mat;mat=clamp(mat,mm.min,mm.max);mi.value=mat}
- const nf=Object.assign(old||{id:'f'+Date.now().toString(36),irr:[],cal:null},{name,crop:$('#fCrop').value,mat,plant,loc,soil:$('#fSoil').value,init:+$('#fInit').value,irrig:$('#fIrr').checked,demo:false,st:$('#fSt').value},g);
+ const nf=Object.assign(old||{id:'f'+Date.now().toString(36),irr:[],cal:null},{name,crop:$('#fCrop').value,mat,plant,loc,soil:$('#fSoil').value,tex,init:+$('#fInit').value,irrig:$('#fIrr').checked,demo:false,st:$('#fSt').value},g);
  if(old&&old.crop!==nf.crop)nf.cal=null;if(!old)ST.fields.push(nf);ST.active=nf.id;save();err.textContent='';$('#setup').hidden=true;asOfN=null;$('#iDate').value='';$('#cDate').value='';load()};
 
 /* ---------- other controls ---------- */
