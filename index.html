@@ -283,7 +283,7 @@ body.onrec #fsel,body.onrec #ysel,body.onrec #bEdit,body.onrec #bNew{display:non
     </ul>
   </details>
   <details open><summary>Sources</summary><ol class="refs" id="refs"></ol></details>
-  <p class="ft">Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). ZIP lookup: Zippopotam.us. Address lookup: OpenStreetMap Nominatim. Your fields are saved only in this browser. Crop Dashboard v0.3.0</p>
+  <p class="ft">Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). ZIP lookup: Zippopotam.us. Address lookup: OpenStreetMap Nominatim. Your fields are saved only in this browser. Crop Dashboard v0.3.1</p>
 </div></section>
 </main>
 
@@ -665,7 +665,7 @@ function render(){const f=field();if(!f||!W)return;const T=asOfN;R=run(f,W,T);R.
 function renderTank(){const w=R.wb.filter(x=>x.n<=R.T).pop();const t=$('#tankt');
  if(!w){$('#tfill').style.height='0%';$('#traw').style.bottom='0%';t.innerHTML='<p>Soil water starts on the planting date.</p>';return}
  const pct=(w.TAW-w.Dr)/w.TAW,stress=1-w.RAW/w.TAW;$('#tfill').style.height=(pct*100).toFixed(1)+'%';$('#traw').style.bottom=(stress*100).toFixed(1)+'%';
- t.innerHTML=`<p class="who" style="margin:0">Soil water the crop can use</p><div class="big">${Math.round(pct*100)}%</div><p><b>${IN(w.TAW-w.Dr)} in</b> of ${IN(w.TAW)} in left in the root zone (top ${(w.zr*3.281).toFixed(1)} ft of ${esc(R.S[0].toLowerCase())}).</p><p class="${w.ks<1?'warnline':''}">${w.ks<1?'Below the stress line: the crop is short of water.':'Above the stress line (dashed): no water stress.'}</p>`}
+ t.innerHTML=`<p class="who" style="margin:0">Soil water the crop can use</p><div class="big">${Math.round(pct*100)}%</div><p><b>${IN(w.TAW-w.Dr)} in</b> of ${IN(w.TAW)} in left in the root zone (top ${(w.zr*3.281).toFixed(1)} ft of ${esc(R.S[0].toLowerCase())}).</p><p class="${w.Dr>w.RAW?'warnline':''}">${w.Dr>w.RAW?'Below the stress line: the crop is short of water.':'Above the stress line (dashed): no water stress.'}</p>`}
 function renderGantt(){const{s,hN,stages,acts,T}=R;const last=stages[stages.length-1].at;const end=Math.max(hN?hN+22:s+200,last?last.n+5:0,T+3);const P=n=>clamp((n-s)/(end-s)*100,0,100);
  const segs=stages.map((x,k)=>{const a=x.at?x.at.n:end,b=k<stages.length-1&&stages[k+1].at?stages[k+1].at.n:(k===stages.length-1&&hN?Math.max(hN,a):end);return{x,a,b,k}}).filter(o=>o.b>o.a);
  if(hN)segs.push({x:{code:'Harvest',name:'harvest window'},a:hN,b:end,k:stages.length});

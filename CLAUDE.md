@@ -41,7 +41,7 @@ A crop tracker for farmers that shows growth stage from GDD and variety, a daily
 ## Versioning
 - Same scheme as Irrigation-Dashboard: `vMAJOR.MIDDLE.MINOR`. Version string lives in two places, bump together: `README.md` title and the footer line in `index.html` ("Crop Dashboard vX.Y.Z").
 - When `index.html` changes in a way that matters offline, also bump the cache name `fieldbook-vN` in `sw.js` so installed apps pick it up.
-- Current: **v0.2.4** live on `main`; **v0.3.0** (regional pests and application records) in development on branch `claude/project-thread-4o3vp7`. App display name is "Crop Dashboard". Dec 2026: the owner renamed the repo from `field-book` to `Crop-Dashboard`, so the live address moved to https://lkdreiling.github.io/Crop-Dashboard/ (GitHub does not redirect Pages after a rename; installed copies of the old address must be reinstalled, but saved fields carry over because the site origin is unchanged).
+- Current: **v0.3.0** live on `main`; **v0.3.1** (tank message matches the tank fill) in development on branch `claude/project-thread-y6hxtf`. App display name is "Crop Dashboard". Dec 2026: the owner renamed the repo from `field-book` to `Crop-Dashboard`, so the live address moved to https://lkdreiling.github.io/Crop-Dashboard/ (GitHub does not redirect Pages after a rename; installed copies of the old address must be reinstalled, but saved fields carry over because the site origin is unchanged).
 
 ## Git / Push Workflow
 - The owner pushes with **GitHub Desktop** (no separate Git on PATH), same as Irrigation-Dashboard.
