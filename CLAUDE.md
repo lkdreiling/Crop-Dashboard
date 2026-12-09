@@ -33,7 +33,7 @@ A crop tracker for farmers that shows growth stage from GDD and variety, a daily
 - Sugar beet: AWDN table (base 50, cap 86) + ~120 GDD planting to emergence.
 - Barley: spring wheat (NDSU) values less 5%.
 - Summer crops stop projecting at the median first 28 °F freeze.
-- Soils: FAO-56 Table 19 midpoints; clay loam from Saxton & Rawls (2006) Table 3; hydrologic group by texture from TR-55 App. A.
+- Soils: Saxton & Rawls (2006) Table 3 (2.5% OM), same values as Irrigation Dashboard and Turf Dashboard (v0.3.2; keep all three in step). "My own numbers" (`soil:'own'`, `f.tex={sa,cl,om,hg,src,note}`) uses the Saxton & Rawls equations via `soilOf()`; the form's Web Soil Survey button calls Soil Data Access (`wssLookup()`). The `soilOf`/`texClass`/`srWater` block is shared word-for-word with Turf and Irrigation Dashboard; hydrologic group by texture from TR-55 App. A.
 - Pests and disease: every `pest` job shares one gantt row (numbered red bars plus a red note per item). Windows are stage-based only; no humidity or leaf-wetness risk model yet.
 - Regional pests (v0.3.0): an optional 7th element on a `pest` act is a region list (`RG` keys like `cb,cp` and/or state codes like `MN`); empty means everywhere. `stateOf()` uses the State menu (`f.st`), then the geocoder's state (`f.ast`), then the place name, then the nearest state center. Hidden pests are counted under the row with a Show them link (`ST.allPests`). Sources for each regional item are in SOURCES.md.
 - Application records (v0.3.0): `#records` page, stored in `ST.apps` inside `cwfb-v1` (each record keeps a copy of the field name so it survives field deletion). CSV export guards against spreadsheet formulas. REI/PHI notes show in the Jobs box. The region and records code is shared word-for-word with Turf Dashboard; change both together.
@@ -41,7 +41,7 @@ A crop tracker for farmers that shows growth stage from GDD and variety, a daily
 ## Versioning
 - Same scheme as Irrigation-Dashboard: `vMAJOR.MIDDLE.MINOR`. Version string lives in two places, bump together: `README.md` title and the footer line in `index.html` ("Crop Dashboard vX.Y.Z").
 - When `index.html` changes in a way that matters offline, also bump the cache name `fieldbook-vN` in `sw.js` so installed apps pick it up.
-- Current: **v0.3.0** live on `main`; **v0.3.1** (tank message matches the tank fill) in development on branch `claude/project-thread-y6hxtf`. App display name is "Crop Dashboard". Dec 2026: the owner renamed the repo from `field-book` to `Crop-Dashboard`, so the live address moved to https://lkdreiling.github.io/Crop-Dashboard/ (GitHub does not redirect Pages after a rename; installed copies of the old address must be reinstalled, but saved fields carry over because the site origin is unchanged).
+- Current: **v0.3.1** live on `main`; **v0.3.2** (Saxton & Rawls soil table, same as the other two apps) in development on branch `claude/project-thread-c5ddye`. App display name is "Crop Dashboard". Dec 2026: the owner renamed the repo from `field-book` to `Crop-Dashboard`, so the live address moved to https://lkdreiling.github.io/Crop-Dashboard/ (GitHub does not redirect Pages after a rename; installed copies of the old address must be reinstalled, but saved fields carry over because the site origin is unchanged).
 
 ## Git / Push Workflow
 - The owner pushes with **GitHub Desktop** (no separate Git on PATH), same as Irrigation-Dashboard.
