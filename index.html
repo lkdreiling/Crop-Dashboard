@@ -182,6 +182,12 @@ body.onrec #fsel,body.onrec #ysel,body.onrec #bEdit,body.onrec #bNew{display:non
 .blurb.away{border-left-style:dashed}
 .nowlink{margin:10px 0 0;font-size:15px}
 @media print{.bar,.asofbar,#msg,#setup,#af,.recbar,#rCount,#rList,#recs details,#recs>.wrap>h2,#recs>.wrap>.sub{display:none!important}body.onrec main{display:none!important}.ponly{display:block!important}#recs{padding:0}#rTable table{font-size:10px}#rTable th,#rTable td{white-space:normal;padding:3px 4px;border:1px solid #999;text-align:left;font-size:10px}}
+[hidden]{display:none!important}
+#howto{border-top:1.5px solid var(--line)}
+#howto .vidwrap{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:18px;align-items:start;margin-top:12px}
+#howto video{width:100%;aspect-ratio:16/9;background:#111;border-radius:10px}
+#howto .chap{margin:0;padding-left:1.4em;display:grid;gap:2px}#howto .chap button{min-height:32px;text-align:left}
+@media (max-width:760px){#howto .vidwrap{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -266,6 +272,12 @@ body.onrec #fsel,body.onrec #ysel,body.onrec #bEdit,body.onrec #bNew{display:non
   </div>
 </div></section>
 
+<section class="band alt" id="howto"><div class="wrap">
+  <h2>How to use this app</h2>
+  <p class="sub">A 10:30 walkthrough with captions, using the sample fields. Tap a part to jump to it.</p>
+  <div class="vidwrap"><video id="tvid" controls preload="none" playsinline poster="video/crop-training.jpg" src="video/crop-training.mp4"></video>
+  <ol class="chap" id="tchap"><li><button type="button" class="lnk" data-t="0.0">Where the crop is today</button> <span class="help">0:00</span></li><li><button type="button" class="lnk" data-t="66.3">Look back or ahead in the season</button> <span class="help">1:06</span></li><li><button type="button" class="lnk" data-t="109.4">Season plan and job windows</button> <span class="help">1:49</span></li><li><button type="button" class="lnk" data-t="175.1">Soil water balance</button> <span class="help">2:55</span></li><li><button type="button" class="lnk" data-t="221.8">Irrigation log and field check</button> <span class="help">3:41</span></li><li><button type="button" class="lnk" data-t="274.5">Other crops</button> <span class="help">4:34</span></li><li><button type="button" class="lnk" data-t="308.3">Application records</button> <span class="help">5:08</span></li><li><button type="button" class="lnk" data-t="392.7">Set up your own field</button> <span class="help">6:32</span></li><li><button type="button" class="lnk" data-t="520.4">How the numbers are made</button> <span class="help">8:40</span></li><li><button type="button" class="lnk" data-t="550.5">On your phone</button> <span class="help">9:10</span></li></ol></div>
+</div></section>
 <section class="band"><div class="wrap">
   <h2>How the numbers are made</h2>
   <div class="cols">
@@ -286,7 +298,7 @@ body.onrec #fsel,body.onrec #ysel,body.onrec #bEdit,body.onrec #bNew{display:non
     </ul>
   </details>
   <details open><summary>Sources</summary><ol class="refs" id="refs"></ol></details>
-  <p class="ft">Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). ZIP lookup: Zippopotam.us. Address lookup: OpenStreetMap Nominatim. Your fields are saved only in this browser. Crop Dashboard v0.3.2</p>
+  <p class="ft">Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). ZIP lookup: Zippopotam.us. Address lookup: OpenStreetMap Nominatim. Your fields are saved only in this browser. Crop Dashboard v0.3.3</p>
 </div></section>
 </main>
 
@@ -948,6 +960,7 @@ $('#refs').innerHTML=SK.map(k=>`<li>${esc(SRC[k])}</li>`).join('');
 $('#gantt').addEventListener('click',e=>{const b=e.target.closest('[data-allp]');if(!b)return;ST.allPests=b.dataset.allp==='1';save();render()});
 const ro=new ResizeObserver(()=>{if(R){renderWater();renderGantt()}});ro.observe($('#wfig'));
 load();
+$('#tchap').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const v=$('#tvid');v.preload='auto';const go=()=>{v.currentTime=+b.dataset.t;v.play().catch(()=>{})};if(v.readyState>=1)go();else{v.addEventListener('loadedmetadata',go,{once:true});v.load()}};
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
 </script>
