@@ -267,7 +267,7 @@ body.onrec #fsel,body.onrec #ysel,body.onrec #bEdit,body.onrec #bNew{display:non
   <h2>How the numbers are made</h2>
   <div class="cols">
     <p><b>Crop stage.</b> Growing degree days (GDD) are added up from the planting date with daily high and low temperatures. Each crop uses the base and cap from its own growth guide, shown next to the GDD total: for example corn and soybean 50/86 °F, wheat and barley 32/86 °F, cotton 60 °F with no cap (McMaster and Wilhelm, 1997). Stage targets come from university growth guides. Corn targets are adjusted for hybrid maturity and for late planting (Nielsen et al., 2002). Soybean flowering also depends on day length, so soybean dates are the roughest; use the field check to tune them.</p>
-    <p><b>Soil water.</b> The root zone is treated as a bucket, the FAO-56 method (Allen et al., 1998). Bucket size is the water held between field capacity and the permanent wilting point for your soil texture (FAO-56 Table 19; Kirkham, 2023, ch. 10) times a rooting depth that grows with the crop. Each day the crop uses reference evapotranspiration times a crop coefficient that follows its stage (Kirkham, 2023, ch. 28). Rain goes in after runoff (USDA curve numbers), irrigation goes in, and anything above full drains away. Once the crop has used more than the readily available share, it is short of water and uses less (Ks).</p>
+    <p><b>Soil water.</b> The root zone is treated as a bucket, the FAO-56 method (Allen et al., 1998). Bucket size is the water held between field capacity and the permanent wilting point for your soil texture (Saxton and Rawls, 2006, Table 3; Kirkham, 2023, ch. 10) times a rooting depth that grows with the crop. Each day the crop uses reference evapotranspiration times a crop coefficient that follows its stage (Kirkham, 2023, ch. 28). Rain goes in after runoff (USDA curve numbers), irrigation goes in, and anything above full drains away. Once the crop has used more than the readily available share, it is short of water and uses less (Ks).</p>
     <p><b>Dates.</b> Past days use recorded weather. The next 16 days use the forecast. After that, dates are projected with the 10-year average for your location, so treat them as a guide that firms up as the season goes. Freeze dates are the 10-year median at your location.</p>
     <p><b>Job windows.</b> Each window is tied to crop stage and comes from peer-reviewed studies or extension guides listed below. The red pest and disease row shows when each pest or disease is worth scouting. The list is picked for your state's region (for example the Central Plains: Nebraska, Kansas and Colorado) from land-grant extension guides of that region and its neighbors, so a field in Kansas sees southwestern corn borer and wheat streak mosaic but not kudzu bug; a link under the row shows the rest. Thresholds are typical university numbers, so check your state guide. Herbicide and fungicide timing on your product label always wins.</p>
   </div>
@@ -283,7 +283,7 @@ body.onrec #fsel,body.onrec #ysel,body.onrec #bEdit,body.onrec #bNew{display:non
     </ul>
   </details>
   <details open><summary>Sources</summary><ol class="refs" id="refs"></ol></details>
-  <p class="ft">Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). ZIP lookup: Zippopotam.us. Address lookup: OpenStreetMap Nominatim. Your fields are saved only in this browser. Crop Dashboard v0.3.1</p>
+  <p class="ft">Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). ZIP lookup: Zippopotam.us. Address lookup: OpenStreetMap Nominatim. Your fields are saved only in this browser. Crop Dashboard v0.3.2</p>
 </div></section>
 </main>
 
@@ -379,8 +379,8 @@ amsrk:'USDA Agricultural Marketing Service. Pesticide Recordkeeping Program, 7 C
 const SK=Object.keys(SRC);
 const cite=k=>k.split(',').map(x=>'['+(SK.indexOf(x)+1)+']').join('');
 
-/* soils: name, field capacity, wilting point (m3/m3), hydrologic group. FAO-56 Table 19 midpoints; clay loam from Saxton and Rawls 2006 Table 3; hydrologic group by texture from TR-55 Appendix A */
-const SOILS={sand:['Sand',.12,.045,'A'],lsand:['Loamy sand',.15,.065,'A'],sloam:['Sandy loam',.23,.11,'A'],loam:['Loam',.25,.12,'B'],siloam:['Silt loam',.29,.15,'B'],silt:['Silt',.32,.17,'B'],cloam:['Clay loam',.36,.22,'D'],sicl:['Silty clay loam',.335,.205,'D'],sic:['Silty clay',.36,.23,'D'],clay:['Clay',.36,.22,'D']};
+/* soils: name, field capacity, wilting point (m3/m3), hydrologic group. Saxton and Rawls 2006 Table 3 (2.5% organic matter), the same table as Irrigation Dashboard; v0.3.1 and earlier used FAO-56 Table 19 midpoints. Hydrologic group by texture from TR-55 Appendix A */
+const SOILS={sand:['Sand',.10,.05,'A'],lsand:['Loamy sand',.12,.05,'A'],sloam:['Sandy loam',.18,.08,'A'],loam:['Loam',.28,.14,'B'],siloam:['Silt loam',.31,.11,'B'],silt:['Silt',.30,.06,'B'],scl:['Sandy clay loam',.27,.17,'C'],cloam:['Clay loam',.36,.22,'D'],sicl:['Silty clay loam',.38,.22,'D'],sc:['Sandy clay',.36,.25,'D'],sic:['Silty clay',.41,.27,'D'],clay:['Clay',.42,.30,'D']};
 const CN={row:{A:67,B:78,C:85,D:89},grain:{A:63,B:75,C:83,D:87},legume:{A:58,B:72,C:81,D:85}};
 
 /* act: [name, kind, from GDD, to GDD, why, sources]; GDD are reference values, scaled per field. 'H' = harvest */
