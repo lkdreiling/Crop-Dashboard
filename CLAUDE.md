@@ -41,7 +41,7 @@ A crop tracker for farmers that shows growth stage from GDD and variety, a daily
 ## Versioning
 - Same scheme as Irrigation-Dashboard: `vMAJOR.MIDDLE.MINOR`. Version string lives in two places, bump together: `README.md` title and the footer line in `index.html` ("Crop Dashboard vX.Y.Z").
 - When `index.html` changes in a way that matters offline, also bump the cache name `fieldbook-vN` in `sw.js` so installed apps pick it up.
-- Current: **v0.3.1** live on `main`; **v0.3.2** (Saxton & Rawls soil table, same as the other two apps) in development on branch `claude/project-thread-c5ddye`. App display name is "Crop Dashboard". Dec 2026: the owner renamed the repo from `field-book` to `Crop-Dashboard`, so the live address moved to https://lkdreiling.github.io/Crop-Dashboard/ (GitHub does not redirect Pages after a rename; installed copies of the old address must be reinstalled, but saved fields carry over because the site origin is unchanged).
+- Current: **v0.3.2** live on `main`; **v0.3.3** ("How to use this app" training video at the bottom of the page, `video/crop-training.mp4`, `sw.js` skips `.mp4`; `[hidden]` CSS fix for the own-soil box) in development on branch `claude/project-thread-y6hxtf`. When the app changes, re-record the affected video chapters. App display name is "Crop Dashboard". Dec 2026: the owner renamed the repo from `field-book` to `Crop-Dashboard`, so the live address moved to https://lkdreiling.github.io/Crop-Dashboard/ (GitHub does not redirect Pages after a rename; installed copies of the old address must be reinstalled, but saved fields carry over because the site origin is unchanged).
 
 ## Git / Push Workflow
 - The owner pushes with **GitHub Desktop** (no separate Git on PATH), same as Irrigation-Dashboard.
